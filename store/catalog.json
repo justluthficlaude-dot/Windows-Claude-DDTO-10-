@@ -1,0 +1,11 @@
+{
+  "apps": [
+    {
+      "id": "ddtoparts-v4",
+      "name": "DDTOParts V4",
+      "version": "4.0",
+      "description": "Pemisah PNG gabungan dengan editor perbaikan.",
+      "package": "DDTOParts.ddto"
+    }
+  ]
+}

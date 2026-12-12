@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#160c1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22lg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff5fa8%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237a4bff%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22url%28%23lg%29%22/%3E%0A%3Cg%20fill%3D%22%23fff%22%3E%0A%3Crect%20x%3D%2284%22%20y%3D%2284%22%20width%3D%22152%22%20height%3D%22152%22%20rx%3D%2228%22/%3E%0A%3Crect%20x%3D%22276%22%20y%3D%2274%22%20width%3D%22152%22%20height%3D%22152%22%20rx%3D%2228%22%20opacity%3D%22.93%22%20transform%3D%22rotate%286%20352%20150%29%22/%3E%0A%3Crect%20x%3D%2284%22%20y%3D%22296%22%20width%3D%22152%22%20height%3D%22132%22%20rx%3D%2228%22%20opacity%3D%22.93%22%20transform%3D%22rotate%28-5%20160%20362%29%22/%3E%0A%3Crect%20x%3D%22276%22%20y%3D%22286%22%20width%3D%22152%22%20height%3D%22152%22%20rx%3D%2228%22%20opacity%3D%22.86%22/%3E%0A%3C/g%3E%0A%3Cg%20fill%3D%22%23ff5fa8%22%20opacity%3D%22.6%22%3E%3Crect%20x%3D%22116%22%20y%3D%22116%22%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%229%22/%3E%3Crect%20x%3D%22164%22%20y%3D%22164%22%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%229%22/%3E%3C/g%3E%0A%3Cpath%20d%3D%22M52%20256H460%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%221%2024%22%20opacity%3D%22.95%22/%3E%0A%3C/svg%3E">
+<title>DDTOParts V4 - Pemisah PNG</title>
+<style>
+:root{--bg:#160c1f;--card:#24142f;--line:#46285a;--pink:#ff5fa8;--violet:#9a6bff;--text:#fdeffa;--soft:#bfa3c9}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;color:var(--text);min-height:100vh;
+background:radial-gradient(circle at 10% 0,#4a1b52 0,transparent 45%),radial-gradient(circle at 100% 20%,#2b2266 0,transparent 40%),var(--bg)}
+main{max-width:900px;margin:auto;padding:16px 16px 110px}
+header{text-align:center;padding:18px 0 6px}
+header .logo{display:block;margin:0 auto 4px}
+h1{margin:0;font-size:clamp(34px,10vw,52px);letter-spacing:-1px;background:linear-gradient(90deg,var(--pink),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 sup{font-size:14px;-webkit-text-fill-color:#fff;background:var(--pink);border-radius:20px;padding:3px 9px;letter-spacing:0}
+header p{margin:6px 0;color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 8px 24px #0005}
+h2{font-size:15px;margin:0 0 12px;display:flex;gap:8px;align-items:center}
+h2 b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--violet))}
+#drop{display:block;text-align:center;border:2px dashed var(--pink);border-radius:14px;padding:30px 12px;cursor:pointer;transition:.2s}
+#drop:hover,#drop.over{background:#ff5fa81c;transform:scale(1.01)}
+#drop i{font-size:42px;font-style:normal;display:block}
+#drop small{display:block;color:var(--soft);margin-top:6px;overflow-wrap:anywhere}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{font-size:13px;color:var(--soft)}
+input[type=number],select{width:100%;padding:9px;margin-top:5px;border-radius:10px;border:1px solid var(--line);background:#170c20;color:var(--text);font-size:15px}
+input[type=checkbox]{accent-color:var(--pink);width:17px;height:17px;vertical-align:-3px}
+button{border:0;border-radius:12px;padding:11px 15px;font-weight:700;cursor:pointer;color:#fff;background:#4b2e60;font-size:14px}
+button.main{background:linear-gradient(90deg,var(--pink),var(--violet))}
+button.on{outline:2px solid #fff;background:var(--pink)}
+button:disabled{opacity:.35;cursor:default}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#160c1fee;border-top:1px solid var(--line)}
+.dock>div{max-width:868px;margin:auto;display:flex;gap:10px}
+.dock button{flex:1;padding:14px}
+#bar{height:8px;background:#170c20;border-radius:9px;overflow:hidden;margin-bottom:10px}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--violet));transition:width .2s}
+#status{font-weight:700;white-space:pre-line;overflow-wrap:anywhere}
+.sheet h3{margin:0 0 4px;font-size:15px;overflow-wrap:anywhere}
+.sheet p{margin:0 0 10px;color:var(--soft);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:12px}
+.checker,figure img,#view{background:repeating-conic-gradient(#d9d2de 0 25%,#fff 0 50%) 0 0/16px 16px}
+figure{margin:0;font-size:11px;text-align:center;color:var(--soft);overflow-wrap:anywhere}
+figure img{width:100%;height:92px;object-fit:contain;border-radius:10px}
+.logo{width:88px;height:88px;filter:drop-shadow(0 8px 18px #ff5fa855)}
+#editor{position:fixed;inset:0;background:#1f1f1f;z-index:5;display:none;flex-direction:column;color:#fff;font-family:"Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+.wbar{display:flex;align-items:center;justify-content:space-between;background:#2b2b2b;height:34px;padding-left:12px;font-size:13px}
+.wbar span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wx{width:48px;height:34px;border-radius:0;background:transparent;font-size:15px;padding:0}.wx:hover{background:#e81123}
+.tools{display:flex;overflow-x:auto;background:#2b2b2b;border-bottom:1px solid #111;padding:4px 6px;gap:2px;scrollbar-width:none}
+.tools::-webkit-scrollbar{display:none}
+.tbtn{flex:none;min-width:58px;background:transparent;border-radius:3px;padding:5px 6px;font-size:11px;font-weight:400;display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff}
+.tbtn i{font-style:normal;font-size:19px;line-height:22px}
+.tbtn:hover:not(:disabled){background:#3d3d3d}.tbtn.on{background:#0078d7}.tbtn.acc{background:#0078d7;margin-left:auto}
+.tbtn:disabled{opacity:.3}
+.sep{flex:none;width:1px;background:#555;margin:4px 6px}
+#stage{flex:1;overflow:auto;display:flex;background:#1a1a1a;touch-action:none;overscroll-behavior:contain}
+#view{flex:none;margin:auto;display:block;background:repeating-conic-gradient(#d9d2de 0 25%,#fff 0 50%) 0 0/16px 16px;box-shadow:0 0 0 1px #000,0 6px 24px #000a}
+.sbar{display:flex;gap:14px;background:#0063b1;font-size:12px;padding:4px 10px;white-space:nowrap;overflow:hidden}
+.sbar #sInfo{flex:1;overflow:hidden;text-overflow:ellipsis}
+#vcur{position:fixed;left:0;top:0;width:28px;height:28px;pointer-events:none;z-index:8;display:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M3 2v20l5-5 4 9 4-2-4-9h7z' fill='%23fff' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;filter:drop-shadow(0 2px 3px #000a)}
+#vbar{position:fixed;left:0;right:0;bottom:40px;display:none;justify-content:center;gap:8px;z-index:7;pointer-events:none}
+#vbar button{pointer-events:auto;background:#2b2b2bee;border:1px solid #666;border-radius:10px;padding:12px 14px;font-size:14px}
+#vbar button.on{background:#0078d7;border-color:#fff}
+#ctx{position:fixed;display:none;flex-direction:column;background:#2b2b2b;border:1px solid #555;padding:3px 0;min-width:190px;z-index:9;box-shadow:0 8px 24px #000a}
+#ctx button{background:transparent;border-radius:0;text-align:left;padding:10px 16px;font-weight:400;font-size:14px}
+#ctx button:hover:not(:disabled){background:#0078d7}#ctx button:disabled{opacity:.35}
+#ctx hr{border:0;border-top:1px solid #555;margin:3px 0;width:100%}
+@media (max-height:520px){header{padding:6px 0 0}header .logo{width:44px;height:44px;margin-bottom:0}h1{font-size:28px}header p{margin:2px 0;font-size:12px}main{padding-top:6px}}
+</style>
+</head>
+<body>
+<main>
+<header><svg class="logo" role="img" aria-label="Logo DDTOParts" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fa8"/><stop offset="1" stop-color="#7a4bff"/></linearGradient></defs>
+<rect width="512" height="512" rx="116" fill="url(#lg)"/>
+<g fill="#fff">
+<rect x="84" y="84" width="152" height="152" rx="28"/>
+<rect x="276" y="74" width="152" height="152" rx="28" opacity=".93" transform="rotate(6 352 150)"/>
+<rect x="84" y="296" width="152" height="132" rx="28" opacity=".93" transform="rotate(-5 160 362)"/>
+<rect x="276" y="286" width="152" height="152" rx="28" opacity=".86"/>
+</g>
+<g fill="#ff5fa8" opacity=".6"><rect x="116" y="116" width="40" height="40" rx="9"/><rect x="164" y="164" width="40" height="40" rx="9"/></g>
+<path d="M52 256H460" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 24" opacity=".95"/>
+</svg><h1>DDTOParts <sup>V4</sup></h1><p>Pisahkan PNG gabungan jadi bagian yang rapi. Offline, file tidak diunggah ke mana pun.</p></header>
+
+<section class="card"><h2><b>1</b>Masukkan file</h2>
+<label id="drop"><i>📦</i><strong>Pilih atau seret ZIP / PNG</strong><small id="picked">Belum ada file</small>
+<input type="file" id="file" accept=".zip,.png,.xml,.txt" multiple hidden></label></section>
+
+<section class="card"><h2><b>2</b>Atur potongan</h2>
+<div class="opts">
+<label>Cara memisahkan<select id="mode"><option value="auto">Otomatis (pakai XML/TXT kalau ada)</option><option value="alpha">Selalu deteksi gambar</option></select></label>
+<label>Pisah bagian yang menempel (0 = mati, naikkan kalau masih nempel)<input type="number" id="split" value="3" min="0" max="30"></label>
+<label>Jarak gabung (px)<input type="number" id="gap" value="2" min="0" max="100"></label>
+<label>Satukan serpihan di bawah (pixel)<input type="number" id="frag" value="300" min="0"></label>
+<label>Jarak serpihan ke bagian induk (px)<input type="number" id="near" value="12" min="0"></label>
+<label>Buang titik kotor di bawah (pixel)<input type="number" id="min" value="4" min="1"></label>
+<label>Ruang kosong tepi (px)<input type="number" id="pad" value="2" min="0" max="200"></label>
+<label>Latar polos tanpa transparan<select id="bg"><option value="1">Hapus warna latar</option><option value="0">Biarkan</option></select></label>
+<label>Ukuran hasil<select id="size"><option value="fit">Pas dengan bagian</option><option value="same">Sama semua per PNG (di tengah)</option><option value="full">Seukuran gambar asli</option></select></label>
+</div>
+<p><label><input type="checkbox" id="keep" checked> Sertakan semua file asli dalam ZIP</label></p></section>
+
+<section class="card"><h2><b>3</b>Hasil</h2><div id="bar"><i></i></div><div id="status" aria-live="polite">Hasil muncul di sini.</div></section>
+<div id="results"></div>
+</main>
+
+<nav class="dock"><div><button class="main" id="run" disabled>✂️ Pisahkan</button><button class="main" id="dl" disabled>⬇️ Download ZIP</button></div></nav>
+
+<div id="editor">
+<div class="wbar"><span id="eTitle"></span><button class="wx" id="eClose" title="Tutup">✕</button></div>
+<div class="tools">
+<button class="tbtn" id="tSelect"><i>🖱️</i>Pilih</button><button class="tbtn" id="tPan"><i>✋</i>Geser</button><button class="tbtn" id="tCut"><i>✂️</i>Potong kotak</button><button class="tbtn" id="tVM"><i>🖱️</i>Mouse HP</button>
+<span class="sep"></span>
+<button class="tbtn" id="tMerge"><i>🔗</i>Gabung</button><button class="tbtn" id="tSplit"><i>💥</i>Belah otomatis</button><button class="tbtn" id="tDel"><i>🗑️</i>Buang</button>
+<span class="sep"></span>
+<button class="tbtn" id="tUndo"><i>↩️</i>Urungkan</button><button class="tbtn" id="tRedo"><i>↪️</i>Ulangi</button>
+<span class="sep"></span>
+<button class="tbtn" id="tOut"><i>➖</i>Kecil</button><button class="tbtn" id="tIn"><i>➕</i>Besar</button><button class="tbtn" id="tFit"><i>⛶</i>Pas</button><button class="tbtn" id="t100"><i>1:1</i>100%</button>
+<button class="tbtn acc" id="eDone"><i>💾</i>Simpan</button>
+</div>
+<div id="stage"><canvas id="view"></canvas></div>
+<div class="sbar"><span id="sInfo"></span><span id="sPos"></span><span id="sCount"></span><span id="sZoom"></span></div>
+<div id="vcur"></div>
+<div id="vbar"><button id="vHold">✊ Tahan</button><button id="vRight">📋 Klik kanan</button><button id="vCtrl">Ctrl +</button></div>
+<div id="ctx"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(), dec=new TextDecoder();
+let files=[], sheets=[], urls=[], zipName='hasil', opt={};
+
+/* ===== ZIP (tanpa library) ===== */
+const CRC=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n});
+function crc32(d){let c=~0;for(let i=0;i<d.length;i++)c=CRC[(c^d[i])&255]^(c>>>8);return ~c>>>0}
+
+async function unzip(file){
+  const buf=await file.arrayBuffer(), v=new DataView(buf), u=new Uint8Array(buf);
+  let e=buf.byteLength-22;
+  while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('File ZIP rusak atau bukan ZIP');
+  const count=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);
+  if(count===0xffff||p===0xffffffff)throw Error('ZIP64 (sangat besar) belum didukung');
+  const out=[];
+  for(let i=0;i<count;i++){
+    const flag=v.getUint16(p+8,true), method=v.getUint16(p+10,true), size=v.getUint32(p+20,true);
+    const nl=v.getUint16(p+28,true), xl=v.getUint16(p+30,true), cl=v.getUint16(p+32,true), off=v.getUint32(p+42,true);
+    const name=dec.decode(u.subarray(p+46,p+46+nl)).replace(/\\/g,'/');
+    p+=46+nl+xl+cl;
+    if(name.startsWith('__MACOSX/'))continue;
+    if(flag&1)throw Error('ZIP berpassword tidak didukung');
+    const start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true);
+    let data=u.subarray(start,start+size);
+    if(method===8){
+      const s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      data=new Uint8Array(await new Response(s).arrayBuffer());
+    }else if(method!==0)throw Error('Metode kompresi ZIP tidak didukung: '+name);
+    out.push({name,data});
+  }
+  return out;
+}
+
+function makeZip(list){
+  if(list.length>65534)throw Error('Terlalu banyak file untuk satu ZIP');
+  const parts=[],central=[];let off=0,csize=0;
+  for(const f of list){
+    const n=enc.encode(f.name), c=crc32(f.data), s=f.data.length;
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(12,33,true);
+    h.setUint32(14,c,true);h.setUint32(18,s,true);h.setUint32(22,s,true);h.setUint16(26,n.length,true);
+    parts.push(h,n,f.data);
+    const d=new DataView(new ArrayBuffer(46));
+    d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint16(14,33,true);
+    d.setUint32(16,c,true);d.setUint32(20,s,true);d.setUint32(24,s,true);d.setUint16(28,n.length,true);d.setUint32(42,off,true);
+    central.push(d,n);
+    off+=30+n.length+s;csize+=46+n.length;
+  }
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,list.length,true);e.setUint16(10,list.length,true);
+  e.setUint32(12,csize,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...central,e],{type:'application/zip'});
+}
+
+/* Peta nama -> potongan, dari XML Sparrow atau TXT "nama = x y w h" */
+function readAtlas(text){
+  const out=[];
+  if(text.includes('<SubTexture')){
+    const x=new DOMParser().parseFromString(text.replace(/^﻿/,''),'text/xml');
+    for(const s of x.getElementsByTagName('SubTexture')){
+      const n=k=>Number(s.getAttribute(k)||0), rot=s.getAttribute('rotated')==='true';
+      const w=n('width'),h=n('height');
+      out.push({name:s.getAttribute('name')||'part',x:n('x'),y:n('y'),w,h,rot,
+        fx:n('frameX'),fy:n('frameY'),fw:n('frameWidth')||(rot?h:w),fh:n('frameHeight')||(rot?w:h)});
+    }
+  }else{
+    for(const line of text.split(/\r?\n/)){
+      const m=line.match(/^\s*(.+?)\s*=\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*$/);
+      if(m)out.push({name:m[1],x:+m[2],y:+m[3],w:+m[4],h:+m[5],rot:false,fx:0,fy:0,fw:+m[4],fh:+m[5]});
+    }
+  }
+  return out.filter(f=>f.w>0&&f.h>0);
+}
+
+/* ===== PNG: baca & tulis langsung supaya warna pixel tidak berubah ===== */
+async function pipe(data,stream){return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer())}
+
+async function viaCanvas(data){
+  const bm=await createImageBitmap(new Blob([data],{type:'image/png'}),{premultiplyAlpha:'none'});
+  const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bm,0,0);
+  return {w:c.width,h:c.height,d:new Uint8Array(g.getImageData(0,0,c.width,c.height).data.buffer)};
+}
+
+async function readPng(u){
+  const v=new DataView(u.buffer,u.byteOffset,u.byteLength);
+  if(v.getUint32(0)!==0x89504e47)throw Error('Bukan file PNG yang valid');
+  let p=8,w,h,depth,type,lace,pal,trns;const idat=[];
+  while(p+8<=u.length){
+    const len=v.getUint32(p),tag=dec.decode(u.subarray(p+4,p+8)),body=u.subarray(p+8,p+8+len);
+    if(tag==='IHDR'){w=v.getUint32(p+8);h=v.getUint32(p+12);depth=body[8];type=body[9];lace=body[12]}
+    if(tag==='PLTE')pal=body;if(tag==='tRNS')trns=body;if(tag==='IDAT')idat.push(body);
+    p+=12+len;
+  }
+  if(w*h>40e6)throw Error('Gambar lebih dari 40 megapixel');
+  if(depth===16||lace)return viaCanvas(u);
+  const ch={0:1,2:3,3:1,4:2,6:4}[type], line=Math.ceil(w*ch*depth/8), bpp=Math.max(1,ch*depth>>3);
+  const raw=await pipe(new Blob(idat),new DecompressionStream('deflate'));
+  const px=new Uint8Array(line*h);
+  for(let y=0,s=0;y<h;y++){
+    const f=raw[s++],o=y*line;
+    for(let x=0;x<line;x++){
+      const a=x>=bpp?px[o+x-bpp]:0,b=y?px[o+x-line]:0,c=y&&x>=bpp?px[o+x-line-bpp]:0;
+      let q=0;
+      if(f===1)q=a;else if(f===2)q=b;else if(f===3)q=(a+b)>>1;
+      else if(f===4){const t=a+b-c,pa=Math.abs(t-a),pb=Math.abs(t-b),pc=Math.abs(t-c);q=pa<=pb&&pa<=pc?a:pb<=pc?b:c}
+      px[o+x]=raw[s++]+q;
+    }
+  }
+  const d=new Uint8Array(w*h*4), max=(1<<depth)-1;
+  const key=trns&&type!==3?Array.from({length:ch},(_,i)=>(trns[i*2]<<8)|trns[i*2+1]):null;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const o=(y*w+x)*4, s=[];
+    for(let k=0;k<ch;k++){
+      const bit=(x*ch+k)*depth;
+      s.push(depth===8?px[y*line+x*ch+k]:(px[y*line+(bit>>3)]>>(8-depth-(bit&7)))&max);
+    }
+    if(type===3){const i=s[0];d[o]=pal[i*3];d[o+1]=pal[i*3+1];d[o+2]=pal[i*3+2];d[o+3]=trns&&i<trns.length?trns[i]:255}
+    else{
+      const sc=255/max, gray=type===0||type===4;
+      d[o]=s[0]*sc;d[o+1]=s[gray?0:1]*sc;d[o+2]=s[gray?0:2]*sc;
+      d[o+3]=type===4||type===6?s[ch-1]:key&&s.every((n,i)=>n===key[i])?0:255;
+    }
+  }
+  return {w,h,d};
+}
+
+async function writePng({w,h,d}){
+  const line=w*4, raw=new Uint8Array((line+1)*h);
+  for(let y=0,o=0;y<h;y++){
+    raw[o++]=y?2:0;
+    for(let x=0;x<line;x++)raw[o++]=d[y*line+x]-(y?d[(y-1)*line+x]:0);
+  }
+  const chunk=(tag,body)=>{
+    const c=new Uint8Array(12+body.length),v=new DataView(c.buffer);
+    v.setUint32(0,body.length);c.set(enc.encode(tag),4);c.set(body,8);
+    v.setUint32(8+body.length,crc32(c.subarray(4,8+body.length)));return c;
+  };
+  const ihdr=new Uint8Array(13),v=new DataView(ihdr.buffer);
+  v.setUint32(0,w);v.setUint32(4,h);ihdr[8]=8;ihdr[9]=6;
+  const parts=[new Uint8Array([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',await pipe(raw,new CompressionStream('deflate'))),chunk('IEND',new Uint8Array(0))];
+  return new Uint8Array(await new Blob(parts).arrayBuffer());
+}
+
+/* salin kotak (sx,sy,w,h) ke kanvas dst di (dx,dy), aman kalau keluar batas */
+function blit(src,sx,sy,w,h,dst,dx,dy){
+  for(let y=0;y<h;y++){
+    const a=sy+y,b=dy+y;if(a<0||b<0||a>=src.h||b>=dst.h)continue;
+    const x0=Math.max(0,-sx,-dx),x1=Math.min(w,src.w-sx,dst.w-dx);
+    if(x1>x0)dst.d.set(src.d.subarray((a*src.w+sx+x0)*4,(a*src.w+sx+x1)*4),(b*dst.w+dx+x0)*4);
+  }
+}
+const blank=(w,h)=>({w,h,d:new Uint8Array(w*h*4)});
+
+function cutAtlas(img,f,full){
+  let piece=blank(f.w,f.h);blit(img,f.x,f.y,f.w,f.h,piece,0,0);
+  if(f.rot){
+    const r=blank(f.h,f.w);
+    for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++)r.d.set(piece.d.subarray((y*f.w+x)*4,(y*f.w+x)*4+4),((f.w-1-x)*f.h+y)*4);
+    piece=r;
+  }
+  if(!full)return piece;
+  const c=blank(f.fw,f.fh);blit(piece,0,0,piece.w,piece.h,c,-f.fx,-f.fy);return c;
+}
+
+/* ===== Deteksi ===== */
+function clearBackground(img){
+  const {w:W,h:H,d}=img,N=W*H;
+  for(let i=3;i<d.length;i+=4)if(d[i]<250)return;
+  const r=d[0],g=d[1],b=d[2],stack=[];
+  const test=i=>{const o=i*4;if(d[o+3]&&Math.abs(d[o]-r)+Math.abs(d[o+1]-g)+Math.abs(d[o+2]-b)<=30){d[o+3]=0;stack.push(i)}};
+  for(let x=0;x<W;x++){test(x);test((H-1)*W+x)}
+  for(let y=0;y<H;y++){test(y*W);test(y*W+W-1)}
+  while(stack.length){const i=stack.pop(),x=i%W;if(x)test(i-1);if(x<W-1)test(i+1);if(i>=W)test(i-W);if(i<N-W)test(i+W)}
+}
+
+function dilate(mask,W,H,rad){
+  const pass=(src,lines,len,step,jump)=>{
+    const out=new Uint8Array(W*H);
+    for(let l=0;l<lines;l++){
+      const base=l*jump;let last=-1e9;
+      for(let k=0;k<len;k++){const i=base+k*step;if(src[i])last=k;if(k-last<=rad)out[i]=1}
+      last=1e9;
+      for(let k=len-1;k>=0;k--){const i=base+k*step;if(src[i])last=k;if(last-k<=rad)out[i]=1}
+    }
+    return out;
+  };
+  return rad?pass(pass(mask,H,W,1,W),W,H,W,1):mask;
+}
+
+/* hasil: peta pemilik pixel (0 = kosong, n = bagian ke-n) */
+function detect(img,o){
+  const {w:W,h:H,d}=img,N=W*H;
+  const solid=new Uint8Array(N);
+  for(let i=0;i<N;i++)solid[i]=d[i*4+3]>8?1:0;
+  const mask=dilate(solid,W,H,Math.ceil(o.gap/2));
+  const label=new Int32Array(N),stack=new Int32Array(N),comps=[null];
+  for(let s=0;s<N;s++){
+    if(!mask[s]||label[s])continue;
+    const n=comps.length,c={n,area:0,x0:W,y0:H,x1:-1,y1:-1,to:n};
+    let top=0;stack[top++]=s;label[s]=n;
+    while(top){
+      const i=stack[--top],x=i%W,y=(i-x)/W;
+      if(solid[i]){c.area++;if(x<c.x0)c.x0=x;if(x>c.x1)c.x1=x;if(y<c.y0)c.y0=y;if(y>c.y1)c.y1=y}
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;
+        const j=ny*W+nx;if(mask[j]&&!label[j]){label[j]=n;stack[top++]=j}
+      }
+    }
+    comps.push(c);
+  }
+  // serpihan kecil menempel ke bagian besar terdekat
+  const list=comps.slice(1), big=list.filter(c=>c.area>=o.frag);
+  let dropped=0;
+  for(const c of list){
+    if(c.area>=o.frag)continue;
+    let best=null,bd=o.near;
+    for(const b of big){
+      const dist=Math.hypot(Math.max(0,b.x0-c.x1,c.x0-b.x1),Math.max(0,b.y0-c.y1,c.y0-b.y1));
+      if(dist<=bd){bd=dist;best=b}
+    }
+    if(best)c.to=best.n;else if(c.area<o.min){c.to=0;dropped++}
+  }
+  const ids=[...new Set(list.map(c=>c.to).filter(Boolean))];
+  if(ids.length>65000)throw Error('Terlalu banyak bagian, naikkan Jarak gabung');
+  const map=new Uint16Array(N), num=new Map(ids.map((n,i)=>[n,i+1]));
+  for(let i=0;i<N;i++)if(solid[i]&&label[i])map[i]=num.get(comps[label[i]].to)||0;
+  if(o.split>0)splitMap(map,W,H,o.split,null,40);
+  // pinggiran sangat tipis ikut bagiannya supaya tepi tetap halus
+  for(let step=0;step<3;step++){
+    const add=[];
+    for(let i=0;i<N;i++){
+      if(map[i]||solid[i]||!d[i*4+3])continue;
+      const x=i%W;
+      const m=(x&&map[i-1])||(x<W-1&&map[i+1])||(i>=W&&map[i-W])||(i<N-W&&map[i+W]);
+      if(m)add.push(i,m);
+    }
+    for(let k=0;k<add.length;k+=2)map[add[k]]=add[k+1];
+  }
+  return {map,dropped};
+}
+
+
+/* Pisahkan bagian yang menempel lewat leher tipis: kikis, cari inti, tumbuhkan kembali */
+function splitMap(map,W,H,r,only,minCore){
+  const N=W*H, inv=new Uint8Array(N);
+  for(let i=0;i<N;i++)inv[i]=map[i]?0:1;
+  const bad=dilate(inv,W,H,r);
+  const lab=new Int32Array(N), stack=new Int32Array(N), cores=[];
+  for(let s=0;s<N;s++){
+    const part=map[s];
+    if(!part||bad[s]||lab[s]||(only&&!only.has(part)))continue;
+    const id=cores.length+1;let top=0,area=0;stack[top++]=s;lab[s]=id;
+    const pix=[];
+    while(top){
+      const i=stack[--top],x=i%W,y=(i-x)/W;area++;pix.push(i);
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;
+        const j=ny*W+nx;if(!bad[j]&&!lab[j]&&map[j]===part){lab[j]=id;stack[top++]=j}
+      }
+    }
+    cores.push({part,area,pix});
+  }
+  const byPart=new Map();
+  for(const c of cores)if(c.area>=minCore){if(!byPart.has(c.part))byPart.set(c.part,[]);byPart.get(c.part).push(c)}
+  let next=0;for(let i=0;i<N;i++)if(map[i]>next)next=map[i];
+  next++;let made=0;
+  const owner=new Int32Array(N), q=new Int32Array(N);
+  for(const [part,list] of byPart){
+    if(list.length<2||next+list.length>65500)continue;
+    let head=0,tail=0;
+    list.forEach((c,k)=>{c.label=k?next++:part;for(const i of c.pix){owner[i]=c.label;q[tail++]=i}});
+    while(head<tail){
+      const i=q[head++],x=i%W,o=owner[i];
+      const tryN=j=>{if(map[j]===part&&!owner[j]){owner[j]=o;q[tail++]=j}};
+      if(x)tryN(i-1);if(x<W-1)tryN(i+1);if(i>=W)tryN(i-W);if(i<N-W)tryN(i+W);
+    }
+    for(let k=0;k<tail;k++)map[q[k]]=owner[q[k]];
+    made+=list.length-1;
+  }
+  return made;
+}
+
+function boxesOf(map,W){
+  const m=new Map();
+  for(let i=0;i<map.length;i++){
+    const n=map[i];if(!n)continue;
+    const x=i%W,y=(i-x)/W,b=m.get(n);
+    if(!b)m.set(n,{n,x0:x,y0:y,x1:x,y1:y});
+    else{if(x<b.x0)b.x0=x;if(x>b.x1)b.x1=x;b.y1=y}
+  }
+  const list=[...m.values()].map(b=>({n:b.n,x:b.x0,y:b.y0,w:b.x1-b.x0+1,h:b.y1-b.y0+1})).sort((a,b)=>a.y-b.y);
+  const rows=[];
+  for(const b of list){
+    const r=rows[rows.length-1];
+    if(r&&b.y+b.h/2<r.bottom)r.items.push(b);else rows.push({bottom:b.y+b.h,items:[b]});
+  }
+  return rows.flatMap(r=>r.items.sort((a,b)=>a.x-b.x));
+}
+
+async function buildParts(sheet,img){
+  const boxes=boxesOf(sheet.map,img.w), p=opt.pad, made=[];
+  const mw=boxes.reduce((m,b)=>Math.max(m,b.w),0), mh=boxes.reduce((m,b)=>Math.max(m,b.h),0);
+  const digits=Math.max(3,String(boxes.length).length);
+  for(let k=0;k<boxes.length;k++){
+    const b=boxes[k];
+    const w=opt.size==='full'?img.w:(opt.size==='same'?mw:b.w)+p*2;
+    const h=opt.size==='full'?img.h:(opt.size==='same'?mh:b.h)+p*2;
+    const ox=opt.size==='full'?b.x:(w-b.w)>>1, oy=opt.size==='full'?b.y:(h-b.h)>>1;
+    const out=blank(w,h);
+    for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++){
+      const i=(b.y+y)*img.w+b.x+x;
+      if(sheet.map[i]===b.n)out.d.set(img.d.subarray(i*4,i*4+4),((oy+y)*w+ox+x)*4);
+    }
+    made.push({name:`${sheet.short}_${String(k+1).padStart(digits,'0')}.png`,data:await writePng(out)});
+  }
+  sheet.made=made;
+}
+
+async function pixels(sheet){
+  const img=await readPng(sheet.file.data);
+  if(opt.bg)clearBackground(img);
+  return img;
+}
+
+/* ===== Proses ===== */
+const safe=s=>s.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').replace(/^\.+$/,'_').trim()||'part';
+function unique(name,used){
+  const m=name.match(/^(.*?)(\.[^./]*)?$/);let out=name,i=2;
+  while(used.has(out.toLowerCase()))out=m[1]+'_'+(i++)+(m[2]||'');
+  used.add(out.toLowerCase());return out;
+}
+async function nativeSave(blob,name){
+  const b=window.Android.saveBegin(name),id=JSON.parse(b).id;
+  if(!id)throw Error(JSON.parse(b).err||'Gagal menyimpan');
+  const buf=new Uint8Array(await blob.arrayBuffer());
+  for(let i=0;i<buf.length;i+=393216){
+    const part=buf.subarray(i,i+393216);let bin='';
+    for(let j=0;j<part.length;j+=8192)bin+=String.fromCharCode.apply(null,part.subarray(j,j+8192));
+    const r=JSON.parse(window.Android.saveChunk(id,btoa(bin)));if(!r.ok)throw Error(r.err);
+  }
+  return JSON.parse(window.Android.saveEnd(id)).path;
+}
+function save(blob,name){
+  if(window.Android&&window.Android.saveBegin&&window.Android.saveChunk){
+    nativeSave(blob,name).then(p=>{$('status').textContent='✅ Tersimpan di: '+p},e=>{$('status').textContent='❌ '+e.message});return;
+  }
+  return browserSave(blob,name);
+}
+function browserSave(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+const tick=()=>new Promise(r=>setTimeout(r,20));
+const progress=n=>$('bar').firstChild.style.width=n*100+'%';
+const num=(id,min,max)=>Math.min(max,Math.max(min,+$(id).value||0));
+function busy(on){$('run').disabled=on||!files.some(f=>/\.png$/i.test(f.name));$('dl').disabled=on||!sheets.length;$('file').disabled=on}
+function reset(){urls.forEach(URL.revokeObjectURL);urls=[];sheets=[];$('results').innerHTML='';progress(0)}
+
+async function load(list){
+  list=[...list];if(!list.length||$('file').disabled)return;
+  reset();files=[];busy(true);
+  try{
+    const got=[];
+    for(const f of list){
+      if(/\.zip$/i.test(f.name))got.push(...await unzip(f));
+      else got.push({name:f.name,data:new Uint8Array(await f.arrayBuffer())});
+    }
+    files=got;
+    zipName=list[0].name.replace(/\.[^.]+$/,'');
+    const png=files.filter(f=>/\.png$/i.test(f.name)).length;
+    $('picked').textContent=list.map(f=>f.name).join(', ');
+    $('status').textContent=png?`${png} PNG ditemukan. Tekan "Pisahkan".`:'Tidak ada file PNG di dalamnya.';
+  }catch(e){$('status').textContent='❌ '+e.message}
+  busy(false);
+}
+
+async function run(){
+  reset();busy(true);
+  opt={auto:$('mode').value==='auto',gap:num('gap',0,100),frag:num('frag',0,1e7),near:num('near',0,1000),
+    min:num('min',1,1e6),split:num('split',0,30),pad:num('pad',0,200),bg:$('bg').value==='1',size:$('size').value};
+  const used=new Set(files.map(f=>f.name.toLowerCase()));
+  for(const f of files){const p=f.name.split('/');for(let i=1;i<p.length;i++)used.add(p.slice(0,i).join('/').toLowerCase())}
+  const pngs=files.filter(f=>/\.png$/i.test(f.name)),errors=[];
+  let total=0;
+  for(let i=0;i<pngs.length;i++){
+    const f=pngs[i];
+    $('status').textContent=`Memproses ${i+1}/${pngs.length}: ${f.name}`;await tick();
+    try{
+      const base=f.name.replace(/\.png$/i,''), sheet={file:f,short:safe(base.split('/').pop())};
+      sheet.folder=unique(base,used);
+      const side=opt.auto&&files.find(a=>[base+'.xml',base+'.txt'].some(n=>n.toLowerCase()===a.name.toLowerCase()));
+      const frames=side?readAtlas(dec.decode(side.data)):[];
+      if(frames.length){
+        const img=await readPng(f.data),names=new Set();sheet.made=[];
+        sheet.note='sesuai '+side.name.split('/').pop();
+        for(const fr of frames){
+          const name=unique(safe(fr.name.replace(/\.png$/i,''))+'.png',names);
+          sheet.made.push({name,data:await writePng(cutAtlas(img,fr,opt.size!=='fit'))});
+        }
+      }else{
+        const img=await pixels(sheet), r=detect(img,opt);
+        sheet.map=r.map;sheet.note='deteksi otomatis'+(r.dropped?`, ${r.dropped} titik kotor dibuang`:'');
+        await buildParts(sheet,img);
+      }
+      sheets.push(sheet);total+=sheet.made.length;show(sheet);
+    }catch(e){errors.push(f.name+': '+e.message)}
+    progress((i+1)/pngs.length);
+  }
+  $('status').textContent=`✅ ${sheets.length} PNG menjadi ${total} bagian.`+(errors.length?'\n❌ Gagal:\n'+errors.join('\n'):'');
+  busy(false);
+}
+
+function show(sheet){
+  if(!sheet.el){
+    sheet.el=document.createElement('article');sheet.el.className='card sheet';$('results').append(sheet.el);
+  }
+  const el=sheet.el;
+  el.innerHTML='<h3></h3><p></p><div class="row"><button class="v">👀 Lihat hasil</button><button class="z">⬇️ ZIP ini</button><button class="e">🛠️ Perbaiki potongan</button></div><div class="grid"></div>';
+  el.querySelector('h3').textContent='🖼️ '+sheet.file.name;
+  el.querySelector('p').textContent=`${sheet.made.length} bagian · ${sheet.note}`;
+  el.querySelector('.z').onclick=()=>save(makeZip(sheet.made),sheet.short+'_parts.zip');
+  const edit=el.querySelector('.e');
+  if(sheet.map)edit.onclick=()=>openEditor(sheet);else edit.remove();
+  const grid=el.querySelector('.grid');
+  const preview=()=>{
+    if(grid.children.length){grid.innerHTML='';return}
+    for(const m of sheet.made){
+      const fig=document.createElement('figure'),a=document.createElement('a'),im=new Image(),cap=document.createElement('figcaption');
+      const u=URL.createObjectURL(new Blob([m.data],{type:'image/png'}));urls.push(u);
+      a.href=im.src=u;a.download=m.name;im.alt=m.name;im.loading='lazy';cap.textContent=m.name;
+      a.append(im);fig.append(a,cap);grid.append(fig);
+    }
+  };
+  el.querySelector('.v').onclick=preview;
+  if($('results').firstChild===el)preview();
+}
+
+/* ===== Editor V4: mouse + sentuh ala Windows 10 ===== */
+let ed=null,raf=0;
+const view=$('view'),stage=$('stage'),menu=$('ctx');
+const HELP={
+  select:'Klik / ketuk bagian untuk memilih. Mode Mouse HP: geser jari = gerakkan kursor, ketuk = klik. Seret di area kosong = kotak pilih. Ctrl+klik = tambah. Klik kanan atau tahan = menu. Ctrl+scroll = zoom.',
+  pan:'Seret untuk menggeser gambar. Dua jari: geser + cubit untuk zoom.',
+  cut:'Seret kotak: pixel di dalamnya jadi bagian baru (untuk memisahkan yang menempel). Bagian gelap = dibuang.'
+};
+const redraw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+const say=t=>{if(!ed)return;ed.msg=t;ed.msgUntil=Date.now()+5000;setTimeout(()=>ed&&updateUi(),5100);updateUi()};
+
+async function openEditor(sheet){
+  busy(true);
+  try{
+    const img=await pixels(sheet);
+    const src=document.createElement('canvas');src.width=img.w;src.height=img.h;
+    src.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(img.d.buffer),img.w,img.h),0,0);
+    ed={sheet,img,src,map:sheet.map.slice(),sel:new Set(),undo:[],redo:[],tool:'select',zoom:1,
+      keepMax:Math.max(3,Math.min(20,Math.floor(150e6/(img.w*img.h*2)))),
+      rect:null,hover:0,ptrs:new Map(),mode:null,space:false,msg:'',msgUntil:0,armClose:false};
+    ed.dim=document.createElement('canvas');ed.dim.width=img.w;ed.dim.height=img.h;
+    ed.boxes=boxesOf(ed.map,img.w);buildDim();
+    $('eTitle').textContent='Perbaiki potongan - '+sheet.file.name;
+    $('editor').style.display='flex';
+    fitView();setVM(vm.pref??matchMedia('(pointer:coarse)').matches);
+  }catch(e){$('status').textContent='❌ '+e.message;busy(false)}
+}
+function closeEditor(){hideMenu();vmRelease();cur.style.display=vbar.style.display='none';$('editor').style.display='none';ed=null;busy(false)}
+
+function buildDim(){            // pixel yang tidak ikut bagian mana pun tampil gelap
+  const {w,h,d}=ed.img,id=new ImageData(w,h);
+  for(let i=0;i<w*h;i++)if(!ed.map[i]&&d[i*4+3]>8){const o=i*4;id.data[o]=id.data[o+1]=id.data[o+2]=24;id.data[o+3]=215}
+  ed.dim.getContext('2d').putImageData(id,0,0);
+}
+function refresh(){
+  ed.boxes=boxesOf(ed.map,ed.img.w);buildDim();
+  const live=new Set(ed.boxes.map(b=>b.n));
+  for(const n of [...ed.sel])if(!live.has(n))ed.sel.delete(n);
+  draw();
+}
+const clampZ=z=>{z=Math.min(16,Math.max(.05,z));const a=ed.img.w*ed.img.h;return a*z*z>16e6?Math.sqrt(16e6/a):z};
+function fitView(){
+  ed.zoom=clampZ(Math.min(8,(stage.clientWidth-16)/ed.img.w,(stage.clientHeight-16)/ed.img.h));
+  draw();stage.scrollLeft=stage.scrollTop=0;
+}
+function setZoom(z,cx,cy){
+  const r=stage.getBoundingClientRect();
+  if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2}
+  const v=view.getBoundingClientRect(),ix=(cx-v.left)/ed.zoom,iy=(cy-v.top)/ed.zoom;
+  ed.zoom=clampZ(z);draw();
+  const n=view.getBoundingClientRect();
+  stage.scrollLeft+=n.left+ix*ed.zoom-cx;stage.scrollTop+=n.top+iy*ed.zoom-cy;
+}
+const toImg=e=>{const r=view.getBoundingClientRect();return {x:(e.clientX-r.left)/ed.zoom,y:(e.clientY-r.top)/ed.zoom}};
+function hitPart(p){
+  const W=ed.img.w,H=ed.img.h,x=Math.floor(p.x),y=Math.floor(p.y);
+  if(x>=0&&y>=0&&x<W&&y<H&&ed.map[y*W+x])return ed.map[y*W+x];
+  let best=null;
+  for(const b of ed.boxes)if(p.x>=b.x&&p.x<b.x+b.w&&p.y>=b.y&&p.y<b.y+b.h&&(!best||b.w*b.h<best.w*best.h))best=b;
+  return best?best.n:0;
+}
+const norm=r=>({x0:Math.min(r.x0,r.x1),x1:Math.max(r.x0,r.x1),y0:Math.min(r.y0,r.y1),y1:Math.max(r.y0,r.y1)});
+
+function draw(){
+  if(!ed)return;
+  const z=ed.zoom,cw=Math.max(1,Math.round(ed.img.w*z)),ch=Math.max(1,Math.round(ed.img.h*z));
+  if(view.width!==cw||view.height!==ch){view.width=cw;view.height=ch}
+  const g=view.getContext('2d');
+  g.imageSmoothingEnabled=z<1;g.clearRect(0,0,cw,ch);g.drawImage(ed.src,0,0,cw,ch);g.drawImage(ed.dim,0,0,cw,ch);
+  g.font='bold 12px system-ui';
+  ed.boxes.forEach((b,i)=>{
+    const on=ed.sel.has(b.n),hv=!on&&ed.hover===b.n,x=b.x*z,y=b.y*z,w=b.w*z,h=b.h*z;
+    const col=on?'#0078d7':hv?'#00b7c3':'#7a3cff';
+    if(on||hv){g.fillStyle=on?'rgba(0,120,215,.28)':'rgba(0,183,195,.18)';g.fillRect(x,y,w,h)}
+    g.strokeStyle=col;g.lineWidth=on?3:hv?2:1.2;g.strokeRect(x,y,w,h);
+    const t=String(i+1);g.fillStyle=col;g.fillRect(x,y,g.measureText(t).width+8,17);
+    g.fillStyle='#fff';g.fillText(t,x+4,y+13);
+  });
+  if(ed.rect){
+    const r=norm(ed.rect),cut=ed.mode==='cut';
+    g.fillStyle=cut?'rgba(227,0,140,.15)':'rgba(0,120,215,.25)';
+    g.strokeStyle=cut?'#e3008c':'#0078d7';g.lineWidth=cut?2:1;g.setLineDash(cut?[6,4]:[]);
+    g.fillRect(r.x0*z,r.y0*z,(r.x1-r.x0)*z,(r.y1-r.y0)*z);
+    g.strokeRect(r.x0*z,r.y0*z,(r.x1-r.x0)*z,(r.y1-r.y0)*z);g.setLineDash([]);
+  }
+  updateUi();
+}
+function updateUi(){
+  const s=ed.sel.size;
+  for(const [id,t] of [['tSelect','select'],['tPan','pan'],['tCut','cut']])$(id).classList.toggle('on',ed.tool===t);
+  $('tMerge').disabled=s<2;$('tSplit').disabled=!s;$('tDel').disabled=!s;
+  $('tUndo').disabled=!ed.undo.length;$('tRedo').disabled=!ed.redo.length;
+  $('sZoom').textContent=Math.round(ed.zoom*100)+'%';
+  $('sCount').textContent=`${ed.boxes.length} bagian · ${s} dipilih`;
+  $('sInfo').textContent=Date.now()<ed.msgUntil?ed.msg:HELP[ed.tool];
+  stage.style.cursor=ed.space||ed.tool==='pan'?'grab':ed.tool==='cut'?'crosshair':'default';
+}
+
+/* ---- aksi ---- */
+function snap(){ed.undo.push(ed.map.slice());while(ed.undo.length>ed.keepMax)ed.undo.shift();ed.redo=[]}
+function undo(){if(!ed.undo.length)return;ed.redo.push(ed.map);ed.map=ed.undo.pop();ed.sel.clear();refresh()}
+function redo(){if(!ed.redo.length)return;ed.undo.push(ed.map);ed.map=ed.redo.pop();ed.sel.clear();refresh()}
+function doMerge(){
+  if(ed.sel.size<2)return;snap();
+  const to=[...ed.sel][0];
+  for(let i=0;i<ed.map.length;i++)if(ed.sel.has(ed.map[i]))ed.map[i]=to;
+  ed.sel=new Set([to]);refresh();say('Bagian digabung.');
+}
+function doDelete(){
+  if(!ed.sel.size)return;snap();
+  for(let i=0;i<ed.map.length;i++)if(ed.sel.has(ed.map[i]))ed.map[i]=0;
+  ed.sel.clear();refresh();say('Bagian dibuang.');
+}
+function doSplit(){
+  if(!ed.sel.size)return;
+  for(let r=1;r<=30;r++){
+    const tmp=ed.map.slice();
+    if(splitMap(tmp,ed.img.w,ed.img.h,r,ed.sel,10)){snap();ed.map=tmp;ed.sel.clear();refresh();say(`Berhasil dibelah (kekuatan ${r}). Salah? Tekan Urungkan.`);return}
+  }
+  say('Tidak bisa dibelah otomatis. Pakai Potong kotak.');
+}
+function selectAll(){ed.sel=new Set(ed.boxes.map(b=>b.n));draw()}
+function setTool(t){ed.tool=t;ed.rect=null;draw()}
+function applyCut(r){
+  const W=ed.img.w,H=ed.img.h,x0=Math.max(0,Math.floor(r.x0)),x1=Math.min(W,Math.ceil(r.x1)),y0=Math.max(0,Math.floor(r.y0)),y1=Math.min(H,Math.ceil(r.y1));
+  const next=ed.boxes.reduce((m,b)=>Math.max(m,b.n),0)+1,found=[];
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*W+x;if(ed.map[i])found.push(i)}
+  if(!found.length||next>=65535){say('Kotak kosong, tidak ada yang dipotong.');return}
+  snap();for(const i of found)ed.map[i]=next;
+  ed.sel=new Set([next]);ed.tool='select';refresh();say('Bagian baru dibuat dari kotak.');
+}
+
+/* ---- menu klik kanan ---- */
+function hideMenu(){menu.style.display='none'}
+function showMenu(x,y){
+  const s=ed.sel.size;
+  const items=[['🔗 Gabung (M)',doMerge,s>=2],['💥 Belah otomatis (B)',doSplit,s>=1],['🗑️ Buang (Del)',doDelete,s>=1],0,
+    ['✅ Pilih semua (Ctrl+A)',selectAll,true],['✂️ Potong kotak (C)',()=>setTool('cut'),true]];
+  menu.innerHTML='';
+  for(const it of items){
+    if(!it){menu.append(document.createElement('hr'));continue}
+    const b=document.createElement('button');b.textContent=it[0];b.disabled=!it[2];
+    b.onclick=()=>{hideMenu();it[1]()};menu.append(b);
+  }
+  menu.style.display='flex';
+  menu.style.left=Math.max(4,Math.min(x,innerWidth-menu.offsetWidth-4))+'px';
+  menu.style.top=Math.max(4,Math.min(y,innerHeight-menu.offsetHeight-4))+'px';
+}
+
+/* ---- mouse + sentuh ---- */
+stage.addEventListener('pointerdown',e=>{
+  if(!ed)return;
+  const r=stage.getBoundingClientRect();
+  if(e.clientX>r.left+stage.clientWidth||e.clientY>r.top+stage.clientHeight)return;   // scrollbar
+  hideMenu();
+  if(e.button===2)return;
+  try{stage.setPointerCapture(e.pointerId)}catch{}
+  ed.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  clearTimeout(ed.lp);
+  if(ed.ptrs.size>=2){
+    const [a,b]=[...ed.ptrs.values()];
+    ed.pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:ed.zoom,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2};
+    ed.mode='pinch';ed.rect=null;draw();return;
+  }
+  if(e.button===1||ed.space||ed.tool==='pan'){ed.mode='pan';ed.last={x:e.clientX,y:e.clientY};e.preventDefault();return}
+  const p=toImg(e);
+  ed.mode=ed.tool;
+  ed.start={cx:e.clientX,cy:e.clientY,p,moved:ed.tool==='cut',touch:e.pointerType!=='mouse',add:e.ctrlKey||e.shiftKey||e.metaKey};
+  ed.rect=ed.tool==='cut'?{x0:p.x,y0:p.y,x1:p.x,y1:p.y}:null;
+  if(e.pointerType!=='mouse'&&ed.tool==='select'){            // tahan = menu
+    ed.lp=setTimeout(()=>{
+      if(!ed||ed.mode!=='select'||ed.start.moved)return;
+      const part=hitPart(ed.start.p);if(part&&!ed.sel.has(part))ed.sel.add(part);
+      ed.mode=null;ed.ptrs.clear();draw();showMenu(ed.start.cx,ed.start.cy);
+    },550);
+  }
+});
+stage.addEventListener('pointermove',e=>{
+  if(!ed)return;
+  const p=toImg(e),pt=ed.ptrs.get(e.pointerId);
+  $('sPos').textContent=p.x>=0&&p.y>=0&&p.x<ed.img.w&&p.y<ed.img.h?`${Math.floor(p.x)}, ${Math.floor(p.y)} px`:'';
+  if(pt){pt.x=e.clientX;pt.y=e.clientY}
+  if(ed.mode==='pinch'&&ed.ptrs.size>=2){
+    const [a,b]=[...ed.ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
+    setZoom(ed.pinch.z*d/ed.pinch.d,ed.pinch.cx,ed.pinch.cy);
+    stage.scrollLeft-=cx-ed.pinch.cx;stage.scrollTop-=cy-ed.pinch.cy;ed.pinch.cx=cx;ed.pinch.cy=cy;return;
+  }
+  if(!pt){if(e.pointerType==='mouse'&&!ed.mode){const h=hitPart(p);if(h!==ed.hover){ed.hover=h;redraw()}}return}
+  if(ed.mode==='pan'){stage.scrollLeft-=e.clientX-ed.last.x;stage.scrollTop-=e.clientY-ed.last.y;ed.last={x:e.clientX,y:e.clientY};return}
+  if(ed.mode==='select'||ed.mode==='cut'){
+    const s=ed.start;
+    if(!s.moved&&Math.hypot(e.clientX-s.cx,e.clientY-s.cy)>5){s.moved=true;clearTimeout(ed.lp)}
+    if(s.moved){ed.rect={x0:s.p.x,y0:s.p.y,x1:p.x,y1:p.y};redraw()}
+  }
+});
+const endPtr=e=>{
+  if(!ed||!ed.ptrs.has(e.pointerId))return;
+  clearTimeout(ed.lp);ed.ptrs.delete(e.pointerId);
+  if(ed.mode==='pinch'){if(ed.ptrs.size<2){ed.mode=null;ed.ptrs.clear()}return}
+  const m=ed.mode,s=ed.start,rect=ed.rect;ed.mode=null;ed.rect=null;
+  if(e.type==='pointercancel'){draw();return}
+  if(m==='select'){
+    if(!s.moved){
+      const part=hitPart(s.p);
+      if(part){
+        if(s.add||s.touch){ed.sel.has(part)?ed.sel.delete(part):ed.sel.add(part)}else ed.sel=new Set([part]);
+      }else if(!s.add)ed.sel.clear();
+    }else{
+      const r=norm(rect),W=ed.img.w,H=ed.img.h,found=new Set();
+      const x0=Math.max(0,Math.floor(r.x0)),x1=Math.min(W,Math.ceil(r.x1)),y0=Math.max(0,Math.floor(r.y0)),y1=Math.min(H,Math.ceil(r.y1));
+      for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const n=ed.map[y*W+x];if(n)found.add(n)}
+      if(s.add)for(const n of found)ed.sel.add(n);else ed.sel=found;
+    }
+    draw();
+  }else if(m==='cut'){
+    const r=norm(rect);
+    if(r.x1-r.x0<1||r.y1-r.y0<1)draw();else applyCut(r);
+  }else draw();
+};
+stage.addEventListener('pointerup',endPtr);
+stage.addEventListener('pointercancel',endPtr);
+stage.addEventListener('pointerleave',e=>{if(ed&&e.pointerType==='mouse'&&ed.hover){ed.hover=0;redraw()}});
+stage.addEventListener('contextmenu',e=>{
+  e.preventDefault();if(!ed)return;
+  const part=hitPart(toImg(e));
+  if(part&&!ed.sel.has(part))ed.sel=new Set([part]);
+  draw();showMenu(e.clientX,e.clientY);
+});
+stage.addEventListener('wheel',e=>{
+  if(!ed||!e.ctrlKey)return;                       // Ctrl+scroll = zoom, scroll biasa = geser
+  e.preventDefault();setZoom(ed.zoom*Math.exp(-e.deltaY*(e.deltaMode===1?.05:.0015)),e.clientX,e.clientY);
+},{passive:false});
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))hideMenu()},true);
+
+
+/* ---- Mouse virtual untuk HP: geser jari = gerakkan kursor, ketuk = klik ---- */
+const vm={on:false,pref:undefined,x:0,y:0,down:false,ctrl:false,t:new Map(),tap:null,pinch:null};
+const cur=$('vcur'),vbar=$('vbar');
+function vmEv(type,extra){
+  stage.dispatchEvent(new PointerEvent(type,Object.assign({bubbles:true,cancelable:true,pointerId:9001,pointerType:'mouse',isPrimary:true,
+    clientX:vm.x,clientY:vm.y,button:0,buttons:vm.down&&type!=='pointerup'?1:0,ctrlKey:vm.ctrl},extra||{})));
+}
+function vmPlace(x,y){
+  const r=stage.getBoundingClientRect();
+  vm.x=Math.min(r.left+stage.clientWidth-3,Math.max(r.left+1,x));
+  vm.y=Math.min(r.top+stage.clientHeight-3,Math.max(r.top+1,y));
+  cur.style.transform=`translate(${vm.x}px,${vm.y}px)`;
+}
+function vmRelease(){
+  if(vm.down){vm.down=false;if(ed)vmEv('pointerup')}
+  vm.ctrl=false;vm.t.clear();vm.tap=vm.pinch=null;
+  $('vHold').classList.remove('on');$('vCtrl').classList.remove('on');
+}
+function setVM(on){
+  vmRelease();vm.on=on;
+  cur.style.display=on?'block':'none';vbar.style.display=on?'flex':'none';
+  $('tVM').classList.toggle('on',on);
+  if(on){const r=stage.getBoundingClientRect();vmPlace(r.left+r.width/2,r.top+r.height/2)}
+}
+const vmTouch=e=>{
+  if(!vm.on||!ed||!e.isTrusted||e.pointerType==='mouse')return;
+  e.stopImmediatePropagation();e.preventDefault();
+  const T=vm.t;
+  if(e.type==='pointerdown'){
+    const r=stage.getBoundingClientRect();
+    if(e.clientX>r.left+stage.clientWidth||e.clientY>r.top+stage.clientHeight)return;
+    T.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(T.size===1)vm.tap={t:performance.now(),sx:e.clientX,sy:e.clientY,moved:false};
+    else{vm.tap=null;const [a,b]=[...T.values()];vm.pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:ed.zoom,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}
+    return;
+  }
+  const p=T.get(e.pointerId);if(!p)return;
+  if(e.type==='pointermove'){
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(T.size>=2&&vm.pinch){                      // dua jari: geser + cubit zoom
+      const [a,b]=[...T.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
+      setZoom(vm.pinch.z*d/vm.pinch.d,vm.pinch.cx,vm.pinch.cy);
+      stage.scrollLeft-=cx-vm.pinch.cx;stage.scrollTop-=cy-vm.pinch.cy;vm.pinch.cx=cx;vm.pinch.cy=cy;
+    }else if(T.size===1){
+      if(vm.tap&&Math.hypot(e.clientX-vm.tap.sx,e.clientY-vm.tap.sy)>8)vm.tap.moved=true;
+      vmPlace(vm.x+dx*1.6,vm.y+dy*1.6);vmEv('pointermove');
+    }
+    return;
+  }
+  T.delete(e.pointerId);
+  if(T.size<2)vm.pinch=null;
+  if(T.size===0){
+    const t=vm.tap;vm.tap=null;
+    if(e.type==='pointerup'&&t&&!t.moved&&performance.now()-t.t<400&&!vm.down){vmEv('pointerdown',{buttons:1});vmEv('pointerup')}
+  }
+};
+for(const t of ['pointerdown','pointermove','pointerup','pointercancel'])stage.addEventListener(t,vmTouch,true);
+$('tVM').onclick=()=>{vm.pref=!vm.on;setVM(vm.pref)};
+$('vHold').onclick=()=>{
+  if(!vm.on||!ed)return;
+  vm.down=!vm.down;$('vHold').classList.toggle('on',vm.down);
+  vmEv(vm.down?'pointerdown':'pointerup',vm.down?{buttons:1}:{});
+};
+$('vRight').onclick=()=>{if(vm.on&&ed)stage.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:vm.x,clientY:vm.y}))};
+$('vCtrl').onclick=()=>{vm.ctrl=!vm.ctrl;$('vCtrl').classList.toggle('on',vm.ctrl)};
+
+/* ---- keyboard ---- */
+document.addEventListener('keydown',e=>{
+  if(!ed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
+  if(k===' '){ed.space=true;updateUi();e.preventDefault();return}
+  if(c&&k==='z'){e.shiftKey?redo():undo();e.preventDefault()}
+  else if(c&&k==='y'){redo();e.preventDefault()}
+  else if(c&&k==='a'){selectAll();e.preventDefault()}
+  else if(c&&k==='s'){$('eDone').click();e.preventDefault()}
+  else if(k==='delete'||k==='backspace'){doDelete();e.preventDefault()}
+  else if(c)return;
+  else if(k==='m')doMerge();
+  else if(k==='b')doSplit();
+  else if(k==='v')setTool('select');
+  else if(k==='h')setTool('pan');
+  else if(k==='c')setTool('cut');
+  else if(k==='+'||k==='=')setZoom(ed.zoom*1.25);
+  else if(k==='-')setZoom(ed.zoom/1.25);
+  else if(k==='0')fitView();
+  else if(k==='escape'){hideMenu();if(ed.tool!=='select')setTool('select');else{ed.sel.clear();draw()}}
+});
+document.addEventListener('keyup',e=>{if(ed&&e.key===' '){ed.space=false;updateUi()}});
+
+/* ---- tombol toolbar ---- */
+$('tSelect').onclick=()=>setTool('select');$('tPan').onclick=()=>setTool('pan');$('tCut').onclick=()=>setTool('cut');
+$('tMerge').onclick=doMerge;$('tSplit').onclick=doSplit;$('tDel').onclick=doDelete;
+$('tUndo').onclick=undo;$('tRedo').onclick=redo;
+$('tIn').onclick=()=>setZoom(ed.zoom*1.4);$('tOut').onclick=()=>setZoom(ed.zoom/1.4);
+$('tFit').onclick=fitView;$('t100').onclick=()=>setZoom(1);
+$('eClose').onclick=()=>{
+  if(ed.undo.length&&!ed.armClose){ed.armClose=true;say('Ada perubahan yang belum disimpan. Tekan ✕ lagi untuk membuangnya.');return}
+  closeEditor();
+};
+$('eDone').onclick=async()=>{
+  const {sheet,img,map}=ed;$('eDone').disabled=true;await tick();
+  try{
+    sheet.map=map;await buildParts(sheet,img);
+    if(!sheet.note.endsWith('diperbaiki'))sheet.note+=', diperbaiki';
+    show(sheet);
+    if($('results').firstChild!==sheet.el)sheet.el.querySelector('.v').click();
+    $('status').textContent=`✅ ${sheet.file.name} disimpan: ${sheet.made.length} bagian.`;
+  }catch(e){$('status').textContent='❌ '+e.message}
+  $('eDone').disabled=false;closeEditor();
+};
+
+$('file').onchange=e=>{const l=[...e.target.files];e.target.value='';load(l)};
+$('run').onclick=run;
+$('dl').onclick=()=>{
+  try{
+    const out=$('keep').checked?files.slice():[];
+    for(const s of sheets)for(const m of s.made)out.push({name:s.folder+'/'+m.name,data:m.data});
+    save(makeZip(out),zipName+'_DDTOParts_V4.zip');
+  }catch(e){$('status').textContent='❌ '+e.message}
+};
+const drop=$('drop');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');load(e.dataTransfer.files)};
+</script>
+</body>
+</html>

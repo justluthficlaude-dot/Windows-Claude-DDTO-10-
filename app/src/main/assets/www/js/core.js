@@ -29,6 +29,12 @@ window.__dl=(id,got,total,done,err)=>{
 const LOGO=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="lgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19c2ff"/><stop offset="1" stop-color="#5b3dff"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#lgx)"/><rect x="64" y="86" width="384" height="300" rx="28" fill="#fff"/><path d="M64 114a28 28 0 0 1 28-28h328a28 28 0 0 1 28 28v30H64z" fill="#0b2a6f"/><circle cx="102" cy="115" r="8" fill="#ff5f8f"/><circle cx="130" cy="115" r="8" fill="#ffd166"/><circle cx="158" cy="115" r="8" fill="#5be3a1"/><rect x="100" y="172" width="150" height="88" rx="14" fill="#19c2ff"/><rect x="266" y="172" width="150" height="88" rx="14" fill="#5b3dff" transform="rotate(3 341 216)"/><rect x="100" y="276" width="150" height="88" rx="14" fill="#ff5f8f" transform="rotate(-3 175 320)"/><rect x="266" y="280" width="150" height="88" rx="14" fill="#ffd166"/><circle cx="400" cy="394" r="68" fill="#0b2a6f" stroke="#fff" stroke-width="12"/><text x="400" y="418" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="68" text-anchor="middle" fill="#fff">10</text></svg>`;
 const IC={
   logo:LOGO,
+  trash:'<svg viewBox="0 0 32 32"><path d="M8 9h16l-1.5 18h-13z" fill="#cfd8e3" stroke="#6a7686"/><rect x="6" y="6" width="20" height="3" fill="#8794a5"/><rect x="13" y="3" width="6" height="3" fill="#8794a5"/></svg>',
+  shield:'<svg viewBox="0 0 32 32"><path d="M16 3l11 4v8c0 7-5 11-11 14C10 26 5 22 5 15V7z" fill="#2ea043"/><path d="M11 16l4 4 7-8" stroke="#fff" stroke-width="3" fill="none"/></svg>',
+  pulse:'<svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" fill="#fff" stroke="#6a7686"/><path d="M5 18h6l3-8 4 14 3-6h6" stroke="#0078d7" stroke-width="2" fill="none"/></svg>',
+  term:'<svg viewBox="0 0 32 32"><rect x="2" y="5" width="28" height="22" rx="2" fill="#0c0c0c" stroke="#777"/><path d="M7 12l5 4-5 4" stroke="#fff" stroke-width="2" fill="none"/><path d="M15 21h9" stroke="#fff" stroke-width="2"/></svg>',
+  globe:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#2b8be0"/><path d="M3 16h26M16 3c-6 6-6 20 0 26M16 3c6 6 6 20 0 26" stroke="#fff" stroke-width="1.6" fill="none"/></svg>',
+  studio:'<svg viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="7" fill="#d97757"/><path d="M16 7l2.2 6.8L25 16l-6.8 2.2L16 25l-2.2-6.8L7 16l6.8-2.2z" fill="#fff"/></svg>',
   folder:'<svg viewBox="0 0 32 32"><path d="M2 6h10l3 3h15v18H2z" fill="#e8b830"/><path d="M2 11h28v16H2z" fill="#fbd45c"/></svg>',
   file:(c='#6b7280')=>`<svg viewBox="0 0 32 32"><path d="M7 2h13l6 6v22H7z" fill="#fff" stroke="#8a8a8a"/><path d="M20 2v6h6" fill="#ddd" stroke="#8a8a8a"/><rect x="9" y="19" width="14" height="6" rx="1" fill="${c}"/></svg>`,
   image:'<svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" fill="#fff" stroke="#7a7a7a"/><path d="M5 25l7-9 5 6 4-4 6 7z" fill="#3aa655"/><circle cx="22" cy="11" r="3" fill="#f5b400"/></svg>',
@@ -86,10 +92,22 @@ const WALLS=[
   'radial-gradient(ellipse at 30% 25%,#ff8ac0 0,transparent 40%),radial-gradient(ellipse at 80% 80%,#6a3dff 0,transparent 55%),linear-gradient(135deg,#1b0b3a,#4a1d7a)',
   'radial-gradient(ellipse at 60% 30%,#7bf0c0 0,transparent 40%),linear-gradient(135deg,#052a2a,#0b6b5a 60%,#18a58a)'
 ];
-const S={d:{accent:'#0078d7',bar:'dark',wall:0,catalog:'https://raw.githubusercontent.com/justluthficlaude-dot/Windows-Claude-DDTO-10-/main/store/catalog.json'},
+const WP_KEY='ddto10wall';
+const CAT_URL='https://github.com/justluthficlaude-dot/Windows-Claude-DDTO-10-/raw/main/store/catalog.json';
+const S={d:{accent:'#0078d7',bar:'dark',wall:0,wallCustom:false,wallFit:'cover',lang:'id',sndOn:true,sndUi:false,sndOff:[],vol:70,sndScheme:'klasik',autoLock:5,autoUpdate:true,clock24:true,aiMode:'free',aiModel:'claude-sonnet-5-5',aiKey:'',catalog:CAT_URL},
   load(){try{Object.assign(S.d,JSON.parse(localStorage.getItem('ddto10')||'{}'))}catch{}},
   save(){try{localStorage.setItem('ddto10',JSON.stringify(S.d))}catch{}},
-  apply(){document.documentElement.style.setProperty('--accent',S.d.accent);document.body.dataset.bar=S.d.bar;$('#desk').style.backgroundImage=WALLS[S.d.wall]||WALLS[0]}};
+  wallData(){try{return localStorage.getItem(WP_KEY)||''}catch{return''}},
+  setWall(u){localStorage.setItem(WP_KEY,u)},
+  clearWall(){S.d.wallCustom=false;try{localStorage.removeItem(WP_KEY)}catch{}},
+  apply(){
+    const r=document.documentElement,d=$('#desk'),c=S.d.wallCustom&&S.wallData();
+    r.style.setProperty('--accent',S.d.accent);document.body.dataset.bar=S.d.bar;
+    d.style.backgroundImage=c?`url('${c}')`:(WALLS[S.d.wall]||WALLS[0]);
+    const f=S.d.wallFit;d.style.backgroundSize=!c?'cover':f==='fill'?'100% 100%':f==='fit'?'contain':f==='center'?'auto':f==='tile'?'auto':'cover';
+    d.style.backgroundRepeat=c&&f==='tile'?'repeat':'no-repeat';d.style.backgroundColor='#06122e';
+  }};
+function openUrl(u){try{location.assign(u)}catch{window.open(u)}}
 
 /* ---- toast, modal, menu ---- */
 let toastT;

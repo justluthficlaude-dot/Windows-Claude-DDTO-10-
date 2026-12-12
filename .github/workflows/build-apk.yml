@@ -24,6 +24,15 @@ jobs:
         run: gradle assembleDebug --no-daemon --stacktrace
       - name: Beri nama APK
         run: cp app/build/outputs/apk/debug/app-debug.apk Windows-Claude-DDTO-10.apk
+      - name: Buat paket update sistem (OTA)
+        run: |
+          VER=$(grep -oP "SYS_VER='\K[^']+" app/src/main/assets/www/js/version.js)
+          NEED=$(grep -oP "NEED_APK=\K[0-9]+" app/src/main/assets/www/js/version.js)
+          CODE=$(grep -oP 'versionCode \K[0-9]+' app/build.gradle)
+          BASE="https://github.com/${{ github.repository }}/releases/download/latest"
+          (cd app/src/main/assets/www && zip -qr "$GITHUB_WORKSPACE/www.zip" .)
+          printf '{"version":"%s","needApk":%s,"apkCode":%s,"www":"%s/www.zip","apk":"%s/Windows-Claude-DDTO-10.apk"}\n' "$VER" "$NEED" "$CODE" "$BASE" "$BASE" > ota.json
+          cat ota.json
       - uses: actions/upload-artifact@v4
         with:
           name: Windows-Claude-DDTO-10-APK
@@ -34,5 +43,8 @@ jobs:
           tag_name: latest
           name: Windows-Claude DDTO 10 (APK terbaru)
           body: Unduh Windows-Claude-DDTO-10.apk lalu pasang di HP.
-          files: Windows-Claude-DDTO-10.apk
+          files: |
+            Windows-Claude-DDTO-10.apk
+            www.zip
+            ota.json
           make_latest: true

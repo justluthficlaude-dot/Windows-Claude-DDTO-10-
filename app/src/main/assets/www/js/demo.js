@@ -1,6 +1,6 @@
 /* Bridge tiruan: dipakai hanya kalau dibuka di browser (tanpa APK), supaya tampilan bisa dicoba. */
 (function(){
-  if(window.Android)return;
+  if(window.Android)return;window.__demo=true;
   const now=Date.now(),P='/storage/emulated/0',J=JSON.stringify;
   const svg='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#4aa3ff"/><circle cx="200" cy="150" r="80" fill="#ffd166"/></svg>');
   const fs={};
@@ -17,7 +17,7 @@
   window.Android={
     storageRoot:()=>ok({path:P,extra:[],files:'/data/files',cache:'/data/cache'}),
     storageInfo:()=>ok({total:128e9,free:61e9}),
-    appVersion:()=>ok({version:'1.0.0 (demo)',android:'demo',device:'Browser'}),
+    appVersion:()=>ok({version:'2.0.0 (demo)',code:2,android:'demo',device:'Browser'}),
     batteryInfo:()=>ok({level:76,charging:false}),
     hasAllFiles:()=>ok({granted:true}),requestAllFiles:()=>ok(),requestLocation:()=>ok(),
     listDir:p=>fs[p]&&fs[p].d?ok({items:kids(p).map(k=>({n:base(k),d:fs[k].d,s:fs[k].s,m:fs[k].m}))}):er('Folder tidak ada'),
@@ -37,6 +37,15 @@
       if(/catalog/.test(url))add(dest,{t:J({apps:[{id:'ddtoparts',name:'DDTOParts',version:'4.0',description:'Pemisah PNG gabungan.',package:'DDTOParts.ddto'},{id:'contoh',name:'Kalkulator DDTO',version:'1.0',description:'Contoh mini-app.',package:'kalkulator.ddto'}]})});else add(dest,{s:1e5})},
     installPackage:p=>{const a={id:'demo-'+base(p).replace(/\W/g,''),name:base(p).replace(/\.ddto$/,''),version:'1.0',url:'about:blank'};apps=apps.filter(x=>x.id!==a.id).concat(a);return ok({app:a})},
     listApps:()=>ok({apps}),uninstallApp:id=>{apps=apps.filter(a=>a.id!==id);return ok()},
+    execStart(id,cmd,cwd){setTimeout(()=>window.__term&&window.__term(id,'[demo] '+cmd+'\n(cwd '+cwd+')\n',false,0),80);setTimeout(()=>window.__term&&window.__term(id,'',true,0),200);return ok()},
+    execKill:()=>ok(),
+    browserOpen:()=>er('demo'),browserBounds:()=>ok(),browserNav:()=>ok(),browserClose:()=>ok(),
+    claudeChat(id){setTimeout(()=>window.__ai&&window.__ai(id,true,'NAMA: Contoh Demo\n```html\n<!doctype html><meta name=viewport content="width=device-width"><body style="font-family:sans-serif;text-align:center;padding:30px"><h1>Halo dari Claude Studios</h1></body>\n```'),400)},
+    installApp(mj,fj){const m=JSON.parse(mj),f=JSON.parse(fj);const blob=new Blob([f[m.entry||'index.html']||''],{type:'text/html'});
+      const a={id:m.id,name:m.name,version:m.version||'1.0',url:URL.createObjectURL(blob),files:f,description:m.description||''};apps=apps.filter(x=>x.id!==a.id).concat(a);return ok({app:a})},
+    readAppFile:(id,n)=>{const a=apps.find(x=>x.id===id);return a&&a.files&&a.files[n]!=null?ok({text:a.files[n]}):er('Tidak ada')},
+    copyText:t=>{try{navigator.clipboard.writeText(t)}catch{}return ok()},
+    otaState:()=>ok({active:false,version:''}),applyOta:()=>ok(),clearOta:()=>ok(),bootOk:()=>ok(),reloadShell:()=>{location.reload();return ok()},installApk:()=>ok(),
     toast:m=>console.log('toast',m),exit:()=>console.log('exit')
   };
 })();

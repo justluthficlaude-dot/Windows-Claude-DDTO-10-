@@ -16,7 +16,7 @@ function createWindow(o){
   win.setTitle=t=>{win.title=t;$('.tt',e).textContent=t;renderTasks()};
   const mx=$('.max',e);
   win.toggleMax=()=>{
-    win.max=!win.max;e.classList.toggle('max',win.max);mx.innerHTML=win.max?IC.rest:IC.max;
+    SND.play('max');win.max=!win.max;e.classList.toggle('max',win.max);mx.innerHTML=win.max?IC.rest:IC.max;
     if(win.max)win.rest={l:e.style.left,t:e.style.top,w:e.style.width,h:e.style.height};
     else if(win.rest)Object.assign(e.style,{left:win.rest.l,top:win.rest.t,width:win.rest.w,height:win.rest.h});
   };
@@ -30,7 +30,7 @@ function createWindow(o){
     if(ev.target.closest('.b'))return;
     let sx=ev.clientX,sy=ev.clientY,ox=e.offsetLeft,oy=e.offsetTop;
     if(win.max){win.toggleMax();ox=Math.max(0,sx-e.offsetWidth/2);oy=0;e.style.left=ox+'px';e.style.top='0px'}
-    tb.setPointerCapture(ev.pointerId);
+    try{tb.setPointerCapture(ev.pointerId)}catch{}
     const mv=m=>{e.style.left=Math.max(-e.offsetWidth+80,Math.min(desk.clientWidth-80,ox+m.clientX-sx))+'px';e.style.top=Math.max(0,Math.min(desk.clientHeight-31,oy+m.clientY-sy))+'px'};
     const up=()=>{tb.removeEventListener('pointermove',mv);tb.removeEventListener('pointerup',up);tb.removeEventListener('pointercancel',up)};
     tb.addEventListener('pointermove',mv);tb.addEventListener('pointerup',up);tb.addEventListener('pointercancel',up);
@@ -40,14 +40,14 @@ function createWindow(o){
   for(const k of ['r','b','c']){
     const h=$('.rs.'+k,e);
     h.addEventListener('pointerdown',ev=>{
-      ev.stopPropagation();h.setPointerCapture(ev.pointerId);
+      ev.stopPropagation();try{h.setPointerCapture(ev.pointerId)}catch{}
       const sx=ev.clientX,sy=ev.clientY,sw=e.offsetWidth,sh=e.offsetHeight;
       const mv=m=>{if(k!=='b')e.style.width=Math.max(260,sw+m.clientX-sx)+'px';if(k!=='r')e.style.height=Math.max(160,sh+m.clientY-sy)+'px'};
       const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up)};
       h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
     });
   }
-  if(o.max||vw<1000)win.toggleMax();
+  if(o.max||vw<1000)win.toggleMax();SND.play('open');
   focusWin(win);
   if(o.body)o.body(win.body,win);
   return win;
@@ -58,9 +58,9 @@ function focusWin(win){
   wins.forEach(x=>x.el.classList.toggle('active',x===win));
   renderTasks();
 }
-function minimize(win){win.min=true;win.el.classList.add('min');win.el.classList.remove('active');const t=[...wins].reverse().find(x=>!x.min);if(t)focusWin(t);else renderTasks()}
+function minimize(win){SND.play('min');win.min=true;win.el.classList.add('min');win.el.classList.remove('active');const t=[...wins].reverse().find(x=>!x.min);if(t)focusWin(t);else renderTasks()}
 async function closeWin(win){
-  if(win.onClose&&(await win.onClose())===false)return;
+  if(win.onClose&&(await win.onClose())===false)return;SND.play('close');
   win.el.remove();wins.splice(wins.indexOf(win),1);
   const t=[...wins].reverse().find(x=>!x.min);if(t)focusWin(t);else renderTasks();
 }
@@ -69,16 +69,24 @@ function activeWin(){return wins.find(w=>w.el.classList.contains('active'))}
 /* ===== Aplikasi terdaftar ===== */
 let pkgApps=[];
 function appList(){
+  const B=(id,name,icon,open)=>({id,name,icon,open,builtin:true});
   const base=[
-    {id:'explorer',name:'Penjelajah File',icon:IC.folder,open:()=>openExplorer()},
-    {id:'ddtoparts',name:'DDTOParts',icon:IC.logo,open:()=>openFrame('ddtoparts','DDTOParts','apps/ddtoparts/index.html',IC.logo)},
-    {id:'notepad',name:'Notepad',icon:IC.notepad,open:()=>openNotepad()},
-    {id:'photos',name:'Foto',icon:IC.photos,open:()=>openPhotos()},
-    {id:'store',name:'DDTO Store',icon:IC.store,open:()=>openStore()},
-    {id:'settings',name:'Pengaturan',icon:IC.settings,open:()=>openSettings()}
+    B('explorer',T('Penjelajah File'),IC.folder,()=>openExplorer()),
+    B('studio','Claude Studios',IC.studio,()=>openStudio()),
+    B('browser',T('Browser'),IC.globe,()=>{const w=wins.find(x=>x.app.startsWith('browser#'));w?focusWin(w):openBrowser()}),
+    B('terminal',T('Terminal'),IC.term,()=>openTerminal()),
+    B('ddtoparts','DDTOParts',IC.logo,()=>openFrame('ddtoparts','DDTOParts','apps/ddtoparts/index.html',IC.logo)),
+    B('notepad','Notepad',IC.notepad,()=>openNotepad()),
+    B('photos',T('Foto'),IC.photos,()=>openPhotos()),
+    B('store','DDTO Store',IC.store,()=>openStore()),
+    B('security',T('Keamanan DDTO'),IC.shield,()=>openSecurity()),
+    B('taskmgr',T('Pengelola Tugas'),IC.pulse,()=>openTaskMgr()),
+    B('trash',T('Tempat Sampah App'),IC.trash,()=>openTrash()),
+    B('settings',T('Pengaturan'),IC.settings,()=>openSettings())
   ];
-  const pk=pkgApps.filter(a=>!base.some(b=>b.id===a.id)).map(a=>({id:a.id,name:a.name||a.id,pkg:true,
-    icon:a.iconUrl?`<img src="${esc(a.iconUrl)}" alt="">`:IC.app,open:()=>openFrame(a.id,a.name||a.id,a.url,a.iconUrl?`<img src="${esc(a.iconUrl)}" alt="">`:IC.app)}));
+  const pk=pkgApps.filter(a=>!base.some(b=>b.id===a.id)).map(a=>{const ic=a.iconUrl?`<img src="${esc(a.iconUrl)}" alt="">`:IC.app;
+    const app={id:a.id,name:a.name||a.id,pkg:true,entry:a.entry,icon:ic};
+    app.open=()=>{const w=wins.find(x=>x.app===a.id);if(w){focusWin(w);return}guardOpen(app,()=>openFrame(a.id,a.name||a.id,a.url,ic))};return app});
   return base.concat(pk);
 }
 function launch(id){closeStart();closeFly();const a=appList().find(x=>x.id===id);if(a)a.open()}
@@ -90,7 +98,7 @@ function openFrame(id,title,url,icon){
 
 /* ===== Taskbar ===== */
 $('#startbtn').innerHTML=IC.logo;$('#searchic').innerHTML=IC.search;
-const PINNED=['explorer','ddtoparts','store','settings'];
+const PINNED=['explorer','browser','studio','settings'];
 function renderTasks(){
   const box=$('#tasks');box.innerHTML='';
   const apps=appList(),shown=new Set();
@@ -115,10 +123,10 @@ function closeStart(){startEl.classList.remove('open');$('#searchin').value=''}
 function renderStart(filter=''){
   const rail=$('#rail');rail.innerHTML='';
   const rb=(ic,t,fn)=>{const b=el('button',null,ic);b.title=t;b.onclick=fn;rail.append(b)};
-  rb(IC.docs,'Dokumen',()=>{closeStart();openExplorer(rootPath+'/Documents')});
-  rb(IC.pics,'Gambar',()=>{closeStart();openExplorer(rootPath+'/Pictures')});
-  rb(IC.gear,'Pengaturan',()=>launch('settings'));
-  rb(IC.power,'Daya',e=>{const r=e.currentTarget.getBoundingClientRect();showMenu(r.right,r.top-20,[{t:'Mulai ulang shell',fn:()=>location.reload()},{t:'Tutup aplikasi',fn:()=>N.exit()}])});
+  rb(IC.docs,T('Dokumen'),()=>{closeStart();openExplorer(rootPath+'/Documents')});
+  rb(IC.pics,T('Gambar'),()=>{closeStart();openExplorer(rootPath+'/Pictures')});
+  rb(IC.gear,T('Pengaturan'),()=>launch('settings'));
+  rb(IC.power,T('Daya'),e=>{const r=e.currentTarget.getBoundingClientRect();showMenu(r.right,r.top-20,[{t:T('Kunci'),fn:()=>powerAction('lock')},{t:T('Keluar'),fn:()=>powerAction('signout')},null,...powerMenuItems()])});
   const list=$('#alist');list.innerHTML='';
   const apps=appList().filter(a=>a.name.toLowerCase().includes(filter.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name));
   let last='';
@@ -132,8 +140,8 @@ function renderStart(filter=''){
     for(const [id,wide] of tiles){const a=appList().find(x=>x.id===id);if(!a)continue;
       const b=el('button','tile'+(wide?' w':''),a.icon+'<span>'+esc(a.name)+'</span>');b.onclick=()=>launch(id);g.append(b)}
     t.append(g)};
-  grp('Produktivitas',[['ddtoparts',true],['explorer'],['notepad'],['photos']]);
-  grp('Jelajahi',[['store',true],['settings']]);
+  grp(T('Produktivitas'),[['studio',true],['ddtoparts'],['explorer'],['notepad'],['terminal']]);
+  grp(T('Jelajahi'),[['browser',true],['store'],['security'],['settings']]);
   const wt=el('button','tile w','<span style="font-size:11px;opacity:.9">Wi-Fi</span><b id="tileWifi" style="font-size:15px;font-weight:600">-</b>');
   wt.style.background='#2d7d46';wt.onclick=()=>{closeStart();openFly('wifi')};t.append(wt);
 }
@@ -191,8 +199,10 @@ function drawAc(){
   q(IC.gear,'Semua pengaturan',false,()=>launch('settings'));
   q(IC.folder.replace('<svg','<svg style="width:20px;height:20px"'),'File',false,()=>launch('explorer'));
   q(IC.settings.replace('<svg','<svg style="width:20px;height:20px"'),S.d.bar==='dark'?'Taskbar gelap':'Taskbar terang',true,()=>{S.d.bar=S.d.bar==='dark'?'light':'dark';S.save();S.apply();drawAc()});
-  q(IC.power,'Mulai ulang',false,()=>location.reload());
-  q(IC.power,'Keluar',false,()=>N.exit());
+  q(IC.power,T('Kunci'),false,()=>powerAction('lock'));
+  q(IC.power,T('Mulai ulang'),false,()=>powerAction('restart'));
+  q(IC.power,T('Matikan'),false,()=>powerAction('shutdown'));
+  q(IC.studio,'Mouse',typeof vOn!=='undefined'&&vOn,()=>{setMouse(!vOn);closeFly()});
   flyEl.append(qa);
 }
 $('#trayWifi').onclick=()=>openFly('wifi');$('#clock').onclick=()=>openFly('cal');$('#trayAc').onclick=()=>openFly('ac');
@@ -201,7 +211,7 @@ $('#trayAc').innerHTML=IC.ac;
 /* ===== Tray: jam, Wi-Fi, baterai ===== */
 function updateTray(){
   const d=new Date();
-  $('#clock').innerHTML=`${p2(d.getHours())}.${p2(d.getMinutes())}<br>${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`;
+  $('#clock').innerHTML=`${S.d.clock24===false?d.toLocaleTimeString(locale(),{hour:'numeric',minute:'2-digit'}):p2(d.getHours())+'.'+p2(d.getMinutes())}<br>${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`;
 }
 function updateStatus(){
   const wi=N.wifiInfo();

@@ -21,3 +21,10 @@ Instal hanya paket dari sumber yang kamu percaya: mini-app punya akses yang sama
 ## Izin
 - **Akses semua file**: dibuka sekali lewat dialog pertama atau Pengaturan > Sistem.
 - **Lokasi**: hanya agar Android mau memberi nama Wi-Fi dan daftar jaringan.
+
+## Versi 2.0
+- Akun Windows (OOBE), password, layar kunci, restart / matikan / kunci / tidur dengan suara.
+- Claude Studios: buat mini-app dan game 2D/3D (HTML, JavaScript, Python) dengan Claude. Mode gratis (salin-tempel prompt) atau otomatis (API key sendiri).
+- Terminal shell Android asli, Browser asli, Keamanan DDTO, Pengelola Tugas, Tempat Sampah App.
+- 4 bahasa (Indonesia, English, Melayu, Español), wallpaper sendiri, banyak pengaturan, mouse virtual + pintasan keyboard.
+- Update otomatis: tampilan sistem diperbarui lewat Release `latest` (www.zip + ota.json) tanpa pasang APK ulang. Naikkan `SYS_VER` di `js/version.js` tiap rilis.

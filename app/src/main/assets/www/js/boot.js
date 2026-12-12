@@ -3,8 +3,8 @@
 let dsel='';
 function renderDesktop(){
   const box=$('#icons');box.innerHTML='';
-  const items=[{id:'pc',name:'PC ini',icon:IC.pc,open:()=>openExplorer('')},
-    ...['explorer','ddtoparts','store','settings'].map(id=>appList().find(a=>a.id===id)).filter(Boolean),
+  const items=[{id:'pc',name:T('PC ini'),icon:IC.pc,open:()=>openExplorer('')},
+    ...['explorer','studio','browser','terminal','ddtoparts','store','trash','settings'].map(id=>appList().find(a=>a.id===id)).filter(Boolean),
     ...pkgApps.map(p=>appList().find(a=>a.id===p.id)).filter(Boolean)];
   for(const a of items){
     const d=el('div','dicon'+(dsel===a.id?' sel':''),a.icon+'<div>'+esc(a.name)+'</div>');
@@ -16,7 +16,7 @@ function renderDesktop(){
 $('#desk').addEventListener('pointerdown',e=>{if(e.target===$('#desk')||e.target===$('#icons')){dsel='';$$('.dicon').forEach(x=>x.classList.remove('sel'))}});
 $('#desk').addEventListener('contextmenu',e=>{
   if(e.target!==$('#desk')&&e.target!==$('#icons'))return;
-  e.preventDefault();showMenu(e.clientX,e.clientY,[{t:'Segarkan',fn:()=>{reloadPkgs()}},{t:'Personalisasi',fn:()=>openSettings('pers')},{t:'Pengaturan tampilan',fn:()=>openSettings('sys')}]);
+  e.preventDefault();showMenu(e.clientX,e.clientY,[{t:T('Segarkan'),fn:()=>{reloadPkgs()}},{t:T('Personalisasi'),fn:()=>openSettings('pers')},{t:T('Pengaturan'),fn:()=>openSettings('sys')},{t:T('Kunci'),fn:()=>powerAction('lock')}]);
 });
 longPress($('#desk'),e=>{if(e.target===$('#desk')||e.target===$('#icons'))showMenu(e.clientX,e.clientY,[{t:'Segarkan',fn:reloadPkgs},{t:'Personalisasi',fn:()=>openSettings('pers')}])});
 
@@ -31,13 +31,17 @@ window.onBack=()=>{
 window.onNativeResume=()=>updateStatus();
 
 /* ===== mulai ===== */
-S.load();S.apply();loadRoots();
+S.load();S.apply();loadRoots();initLang();
+$('#trayMouse').innerHTML=IC.studio;$('#trayMouse').onclick=()=>setMouse(!vOn);$('#trayMouse').title='Mouse';
 const lr=N.listApps();pkgApps=lr&&lr.ok?lr.apps:[];
 renderDesktop();renderStart();renderTasks();updateTray();updateStatus();
 setInterval(updateTray,10000);setInterval(updateStatus,6000);
-(function firstRun(){
+(async function start(){
+  await bootSequence();
+  setTimeout(()=>N.bootOk(),1500);
   const p=N.hasAllFiles();
   if(p&&p.granted===false){
-    modal({title:'Selamat datang di DDTO 10',body:'Agar Penjelajah File bisa membuka file HP kamu, izinkan <b>akses semua file</b> untuk aplikasi ini.',buttons:[{t:'Izinkan',v:true,pri:true},{t:'Nanti',v:false}]}).then(v=>{if(v)N.requestAllFiles()});
+    const v=await modal({title:T('Penjelajah File'),body:T('Izinkan akses semua file'),buttons:[{t:T('Izinkan'),v:true,pri:true},{t:T('Nanti'),v:false}]});if(v)N.requestAllFiles();
   }
+  if(S.d.autoUpdate!==false)setTimeout(()=>checkUpdate(false),4000);
 })();

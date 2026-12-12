@@ -2,6 +2,21 @@ package com.ddto.windows10;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.webkit.URLUtil;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebViewClient;
+import java.util.Iterator;
+import java.util.concurrent.ConcurrentHashMap;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -50,12 +65,14 @@ import java.util.zip.ZipInputStream;
 public class Bridge {
     private final Activity act;
     private final WebView web;
+    private final FrameLayout root;
     private final Map<String, OutputStream> saves = new HashMap<>();
     private final Map<String, File> saveFiles = new HashMap<>();
 
-    Bridge(Activity act, WebView web) {
+    Bridge(Activity act, WebView web, FrameLayout root) {
         this.act = act;
         this.web = web;
+        this.root = root;
     }
 
     // ---------- util ----------
@@ -77,7 +94,7 @@ public class Bridge {
         return d;
     }
 
-    private static void deleteRec(File f) {
+    static void deleteRec(File f) {
         File[] k = f.listFiles();
         if (k != null) for (File c : k) deleteRec(c);
         f.delete();
@@ -148,7 +165,7 @@ public class Bridge {
     public String appVersion() {
         try {
             String v = act.getPackageManager().getPackageInfo(act.getPackageName(), 0).versionName;
-            return ok(new JSONObject().put("version", v).put("android", Build.VERSION.RELEASE)
+            return ok(new JSONObject().put("version", v).put("code", ((MainActivity) act).currentCode()).put("android", Build.VERSION.RELEASE)
                 .put("device", Build.MANUFACTURER + " " + Build.MODEL));
         } catch (Exception e) { return err(e.getMessage()); }
     }
@@ -502,6 +519,313 @@ public class Bridge {
     public String uninstallApp(String id) {
         deleteRec(new File(appsDir(), id.replaceAll("[^A-Za-z0-9._-]", "_")));
         return ok();
+    }
+
+    // ---------- shell asli Android (Terminal) ----------
+    private final Map<String, Process> procs = new ConcurrentHashMap<>();
+
+    private static String readStream(InputStream in) throws IOException {
+        if (in == null) return "";
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        byte[] buf = new byte[65536];
+        int n;
+        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+        return new String(bo.toByteArray(), StandardCharsets.UTF_8);
+    }
+
+    @JavascriptInterface
+    public void execStart(final String id, final String cmd, final String cwd) {
+        new Thread(() -> {
+            int code = -1;
+            try {
+                ProcessBuilder pb = new ProcessBuilder("sh", "-c", cmd);
+                File d = new File(cwd);
+                if (d.isDirectory()) pb.directory(d);
+                pb.redirectErrorStream(true);
+                Process p = pb.start();
+                procs.put(id, p);
+                try (InputStream in = p.getInputStream()) {
+                    byte[] buf = new byte[4096];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        js("window.__term&&window.__term(" + JSONObject.quote(id) + ","
+                            + JSONObject.quote(new String(buf, 0, n, StandardCharsets.UTF_8)) + ",false,0)");
+                    }
+                }
+                code = p.waitFor();
+            } catch (Exception e) {
+                js("window.__term&&window.__term(" + JSONObject.quote(id) + ","
+                    + JSONObject.quote("Error: " + e.getMessage() + "\n") + ",false,0)");
+            }
+            procs.remove(id);
+            js("window.__term&&window.__term(" + JSONObject.quote(id) + ",\"\",true," + code + ")");
+        }).start();
+    }
+
+    @JavascriptInterface
+    public String execKill(String id) {
+        Process p = procs.get(id);
+        if (p != null) p.destroy();
+        return ok();
+    }
+
+    // ---------- Browser asli (WebView di atas jendela) ----------
+    private final Map<String, WebView> browsers = new HashMap<>();
+
+    private FrameLayout.LayoutParams lp(double x, double y, double w, double h, double dpr) {
+        FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(Math.max(1, (int) (w * dpr)), Math.max(1, (int) (h * dpr)));
+        l.leftMargin = (int) (x * dpr);
+        l.topMargin = (int) (y * dpr);
+        l.gravity = Gravity.TOP | Gravity.START;
+        return l;
+    }
+
+    private void notifyBr(String id, WebView v, int progress) {
+        js("window.__br&&window.__br(" + JSONObject.quote(id) + "," + JSONObject.quote(String.valueOf(v.getUrl())) + ","
+            + JSONObject.quote(String.valueOf(v.getTitle())) + "," + progress + "," + v.canGoBack() + "," + v.canGoForward() + ")");
+    }
+
+    @JavascriptInterface
+    public String browserOpen(final String id, final String url, final double x, final double y, final double w, final double h, final double dpr) {
+        act.runOnUiThread(() -> {
+            if (browsers.containsKey(id)) return;
+            final WebView b = new WebView(act);
+            WebSettings s = b.getSettings();
+            s.setJavaScriptEnabled(true);
+            s.setDomStorageEnabled(true);
+            s.setBuiltInZoomControls(true);
+            s.setDisplayZoomControls(false);
+            s.setUseWideViewPort(true);
+            s.setLoadWithOverviewMode(true);
+            b.setWebViewClient(new WebViewClient() {
+                @Override
+                public void onPageStarted(WebView v, String u, Bitmap f) { notifyBr(id, v, 0); }
+
+                @Override
+                public void onPageFinished(WebView v, String u) { notifyBr(id, v, 100); }
+
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                    String u = r.getUrl().toString();
+                    return u.startsWith("intent:") || u.startsWith("market:");
+                }
+            });
+            b.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public void onProgressChanged(WebView v, int p) { notifyBr(id, v, p); }
+
+                @Override
+                public void onReceivedTitle(WebView v, String t) { notifyBr(id, v, v.getProgress()); }
+            });
+            b.setDownloadListener((u, ua, cd, mt, len) -> {
+                try {
+                    DownloadManager.Request r = new DownloadManager.Request(Uri.parse(u));
+                    r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                    r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, URLUtil.guessFileName(u, cd, mt));
+                    ((DownloadManager) act.getSystemService(Context.DOWNLOAD_SERVICE)).enqueue(r);
+                    Toast.makeText(act, "Mengunduh ke folder Download...", Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    Toast.makeText(act, "Unduhan gagal", Toast.LENGTH_SHORT).show();
+                }
+            });
+            root.addView(b, lp(x, y, w, h, dpr));
+            browsers.put(id, b);
+            b.loadUrl(url);
+        });
+        return ok();
+    }
+
+    @JavascriptInterface
+    public String browserBounds(final String id, final double x, final double y, final double w, final double h, final double dpr, final boolean visible) {
+        act.runOnUiThread(() -> {
+            WebView b = browsers.get(id);
+            if (b == null) return;
+            b.setLayoutParams(lp(x, y, w, h, dpr));
+            b.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
+        });
+        return ok();
+    }
+
+    @JavascriptInterface
+    public String browserNav(final String id, final String action, final String arg) {
+        act.runOnUiThread(() -> {
+            WebView b = browsers.get(id);
+            if (b == null) return;
+            switch (action) {
+                case "back": if (b.canGoBack()) b.goBack(); break;
+                case "forward": if (b.canGoForward()) b.goForward(); break;
+                case "reload": b.reload(); break;
+                case "stop": b.stopLoading(); break;
+                case "load": b.loadUrl(arg); break;
+                default: break;
+            }
+        });
+        return ok();
+    }
+
+    @JavascriptInterface
+    public String browserClose(final String id) {
+        act.runOnUiThread(() -> {
+            WebView b = browsers.remove(id);
+            if (b == null) return;
+            root.removeView(b);
+            b.destroy();
+        });
+        return ok();
+    }
+
+    // ---------- Claude API (dipakai Claude Studios; kunci API milik pengguna) ----------
+    @JavascriptInterface
+    public void claudeChat(final String id, final String key, final String model, final String system, final String messagesJson, final int maxTokens) {
+        new Thread(() -> {
+            try {
+                JSONObject body = new JSONObject().put("model", model).put("max_tokens", maxTokens)
+                    .put("system", system).put("messages", new JSONArray(messagesJson));
+                HttpURLConnection c = (HttpURLConnection) new URL("https://api.anthropic.com/v1/messages").openConnection();
+                c.setRequestMethod("POST");
+                c.setConnectTimeout(20000);
+                c.setReadTimeout(600000);
+                c.setDoOutput(true);
+                c.setRequestProperty("content-type", "application/json");
+                c.setRequestProperty("x-api-key", key);
+                c.setRequestProperty("anthropic-version", "2023-06-01");
+                try (OutputStream o = c.getOutputStream()) { o.write(body.toString().getBytes(StandardCharsets.UTF_8)); }
+                int code = c.getResponseCode();
+                String resp = readStream(code >= 400 ? c.getErrorStream() : c.getInputStream());
+                if (code >= 400) {
+                    String m = resp;
+                    try { m = new JSONObject(resp).getJSONObject("error").getString("message"); } catch (Exception ignored) { }
+                    throw new IOException("HTTP " + code + ": " + m);
+                }
+                JSONArray cont = new JSONObject(resp).getJSONArray("content");
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < cont.length(); i++) {
+                    JSONObject part = cont.getJSONObject(i);
+                    if ("text".equals(part.optString("type"))) sb.append(part.optString("text"));
+                }
+                js("window.__ai&&window.__ai(" + JSONObject.quote(id) + ",true," + JSONObject.quote(sb.toString()) + ")");
+            } catch (Exception e) {
+                js("window.__ai&&window.__ai(" + JSONObject.quote(id) + ",false," + JSONObject.quote(String.valueOf(e.getMessage())) + ")");
+            }
+        }).start();
+    }
+
+    // ---------- pasang mini-app langsung dari teks (hasil Claude Studios) ----------
+    @JavascriptInterface
+    public String installApp(String manifestJson, String filesJson) {
+        try {
+            JSONObject m = new JSONObject(manifestJson);
+            String id = m.getString("id").replaceAll("[^A-Za-z0-9._-]", "_");
+            File dest = new File(appsDir(), id);
+            deleteRec(dest);
+            dest.mkdirs();
+            String root0 = dest.getCanonicalPath() + File.separator;
+            JSONObject files = new JSONObject(filesJson);
+            Iterator<String> it = files.keys();
+            while (it.hasNext()) {
+                String name = it.next();
+                File f = new File(dest, name);
+                if (!f.getCanonicalPath().startsWith(root0)) throw new IOException("Nama file tidak aman: " + name);
+                File p = f.getParentFile();
+                if (p != null) p.mkdirs();
+                try (OutputStream o = new FileOutputStream(f)) { o.write(files.getString(name).getBytes(StandardCharsets.UTF_8)); }
+            }
+            try (OutputStream o = new FileOutputStream(new File(dest, "manifest.json"))) {
+                o.write(m.toString().getBytes(StandardCharsets.UTF_8));
+            }
+            return ok(new JSONObject().put("app", describe(dest)));
+        } catch (Exception e) { return err(e.getMessage()); }
+    }
+
+    @JavascriptInterface
+    public String readAppFile(String id, String name) {
+        try {
+            File d = new File(appsDir(), id.replaceAll("[^A-Za-z0-9._-]", "_"));
+            File f = new File(d, name);
+            if (!f.getCanonicalPath().startsWith(d.getCanonicalPath() + File.separator)) return err("tidak aman");
+            return ok(new JSONObject().put("text", readAll(f, 5000000)));
+        } catch (Exception e) { return err(e.getMessage()); }
+    }
+
+    @JavascriptInterface
+    public String copyText(String text) {
+        act.runOnUiThread(() -> {
+            ClipboardManager cm = (ClipboardManager) act.getSystemService(Context.CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(ClipData.newPlainText("DDTO", text));
+        });
+        return ok();
+    }
+
+    // ---------- update sistem (OTA) ----------
+    private SharedPreferences prefs() { return act.getSharedPreferences("ddto", Context.MODE_PRIVATE); }
+
+    @JavascriptInterface
+    public String otaState() {
+        try {
+            boolean active = new File(act.getFilesDir(), "ota/www/index.html").exists();
+            return ok(new JSONObject().put("active", active).put("version", prefs().getString("ota_ver", "")));
+        } catch (Exception e) { return err(e.getMessage()); }
+    }
+
+    @JavascriptInterface
+    public String applyOta(String zipPath, String version, int needApk) {
+        try {
+            File base = new File(act.getFilesDir(), "ota");
+            File tmp = new File(base, "tmp");
+            deleteRec(tmp);
+            tmp.mkdirs();
+            unzip(new File(zipPath), tmp);
+            if (!new File(tmp, "index.html").exists()) throw new IOException("Paket update tidak berisi index.html");
+            File www = new File(base, "www");
+            deleteRec(www);
+            if (!tmp.renameTo(www)) throw new IOException("Gagal menyimpan update");
+            prefs().edit().putString("ota_ver", version).putInt("ota_min", needApk).putInt("ota_fail", 0).apply();
+            return ok();
+        } catch (Exception e) { return err(e.getMessage()); }
+    }
+
+    @JavascriptInterface
+    public String clearOta() {
+        deleteRec(new File(act.getFilesDir(), "ota"));
+        prefs().edit().remove("ota_ver").putInt("ota_fail", 0).apply();
+        return ok();
+    }
+
+    @JavascriptInterface
+    public String bootOk() {
+        prefs().edit().putInt("ota_fail", 0).apply();
+        return ok();
+    }
+
+    @JavascriptInterface
+    public String reloadShell() {
+        act.runOnUiThread(() -> ((MainActivity) act).reloadStart());
+        return ok();
+    }
+
+    @JavascriptInterface
+    public String installApk(String path) {
+        try {
+            if (Build.VERSION.SDK_INT >= 26 && !act.getPackageManager().canRequestPackageInstalls()) {
+                act.runOnUiThread(() -> act.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + act.getPackageName()))));
+                return ok(new JSONObject().put("needPerm", true));
+            }
+            final Uri u = FileProvider.getUriForFile(act, act.getPackageName() + ".files", new File(path));
+            act.runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_VIEW);
+                i.setDataAndType(u, "application/vnd.android.package-archive");
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                act.startActivity(i);
+            });
+            return ok();
+        } catch (Exception e) { return err(e.getMessage()); }
+    }
+
+    public void destroyAll() {
+        for (WebView b : browsers.values()) { root.removeView(b); b.destroy(); }
+        browsers.clear();
+        for (Process p : procs.values()) p.destroy();
     }
 
     // ---------- lain-lain ----------

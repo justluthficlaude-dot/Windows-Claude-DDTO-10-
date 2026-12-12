@@ -1,6 +1,9 @@
 package com.ddto.windows10;
 
 import android.app.Activity;
+import android.content.SharedPreferences;
+import android.widget.FrameLayout;
+import java.io.File;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -19,6 +22,8 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     static final int REQ_FILE = 11;
     WebView web;
+    FrameLayout root;
+    Bridge bridge;
     ValueCallback<Uri[]> chooser;
 
     @Override
@@ -30,7 +35,9 @@ public class MainActivity extends Activity {
             getWindow().setAttributes(lp);
         }
         web = new WebView(this);
-        setContentView(web);
+        root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -42,7 +49,8 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
 
-        web.addJavascriptInterface(new Bridge(this, web), "Android");
+        bridge = new Bridge(this, web, root);
+        web.addJavascriptInterface(bridge, "Android");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -80,7 +88,35 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        web.loadUrl("file:///android_asset/www/index.html");
+        web.loadUrl(startUrl());
+    }
+
+    int currentCode() {
+        try {
+            android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return (int) (Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode);
+        } catch (Exception e) { return 0; }
+    }
+
+    /** Pakai tampilan hasil update (OTA) kalau ada dan sehat, kalau tidak pakai bawaan APK. */
+    String startUrl() {
+        SharedPreferences sp = getSharedPreferences("ddto", MODE_PRIVATE);
+        File idx = new File(getFilesDir(), "ota/www/index.html");
+        if (idx.exists()) {
+            int fails = sp.getInt("ota_fail", 0);
+            if (fails >= 2 || sp.getInt("ota_min", 0) > currentCode()) {
+                Bridge.deleteRec(new File(getFilesDir(), "ota"));
+                sp.edit().remove("ota_ver").putInt("ota_fail", 0).apply();
+            } else {
+                sp.edit().putInt("ota_fail", fails + 1).apply();
+                return Uri.fromFile(idx).toString();
+            }
+        }
+        return "file:///android_asset/www/index.html";
+    }
+
+    void reloadStart() {
+        web.loadUrl(startUrl());
     }
 
     @Override
@@ -126,6 +162,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (bridge != null) bridge.destroyAll();
         if (web != null) web.destroy();
         super.onDestroy();
     }

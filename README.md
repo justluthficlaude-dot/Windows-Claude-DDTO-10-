@@ -7,7 +7,7 @@ untuk mengunduh mini-app buatan Claude (paket `.ddto`).
 ## Build APK lewat GitHub
 1. Upload semua isi folder ini ke repo (branch `main`).
 2. Buka tab **Actions** > **Build APK** (jalan otomatis saat push, atau tekan *Run workflow*).
-3. Setelah hijau, buka run-nya, unduh artifact **Windows-Claude-DDTO-10-APK**, ekstrak, pasang `app-debug.apk` di HP.
+3. Setelah hijau, buka halaman **Releases** repo ini dan unduh `Windows-Claude-DDTO-10.apk`, lalu pasang di HP.
 
 ## Mini-app (.ddto)
 `.ddto` = file ZIP berisi `manifest.json` + file HTML:

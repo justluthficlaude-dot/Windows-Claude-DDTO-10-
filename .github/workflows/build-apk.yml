@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,7 +22,17 @@ jobs:
           gradle-version: '8.7'
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Beri nama APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk Windows-Claude-DDTO-10.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Windows-Claude-DDTO-10-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: Windows-Claude-DDTO-10.apk
+      - name: Terbitkan ke Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Windows-Claude DDTO 10 (APK terbaru)
+          body: Unduh Windows-Claude-DDTO-10.apk lalu pasang di HP.
+          files: Windows-Claude-DDTO-10.apk
+          make_latest: true

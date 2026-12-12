@@ -29,6 +29,8 @@ window.__dl=(id,got,total,done,err)=>{
 const LOGO=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="lgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19c2ff"/><stop offset="1" stop-color="#5b3dff"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#lgx)"/><rect x="64" y="86" width="384" height="300" rx="28" fill="#fff"/><path d="M64 114a28 28 0 0 1 28-28h328a28 28 0 0 1 28 28v30H64z" fill="#0b2a6f"/><circle cx="102" cy="115" r="8" fill="#ff5f8f"/><circle cx="130" cy="115" r="8" fill="#ffd166"/><circle cx="158" cy="115" r="8" fill="#5be3a1"/><rect x="100" y="172" width="150" height="88" rx="14" fill="#19c2ff"/><rect x="266" y="172" width="150" height="88" rx="14" fill="#5b3dff" transform="rotate(3 341 216)"/><rect x="100" y="276" width="150" height="88" rx="14" fill="#ff5f8f" transform="rotate(-3 175 320)"/><rect x="266" y="280" width="150" height="88" rx="14" fill="#ffd166"/><circle cx="400" cy="394" r="68" fill="#0b2a6f" stroke="#fff" stroke-width="12"/><text x="400" y="418" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="68" text-anchor="middle" fill="#fff">10</text></svg>`;
 const IC={
   logo:LOGO,
+  kb:'<svg viewBox="0 0 32 32"><rect x="2" y="8" width="28" height="17" rx="2" fill="#fff" stroke="#6a7686"/><g fill="#6a7686"><rect x="5" y="11" width="3" height="3"/><rect x="10" y="11" width="3" height="3"/><rect x="15" y="11" width="3" height="3"/><rect x="20" y="11" width="3" height="3"/><rect x="25" y="11" width="3" height="3"/><rect x="8" y="20" width="16" height="3"/></g></svg>',
+  mouse:'<svg viewBox="0 0 32 32"><path d="M9 3l0 22 6-5 4 9 4-1.8-4-8.6 8-.6z" fill="#fff" stroke="#222" stroke-width="1.6"/></svg>',
   trash:'<svg viewBox="0 0 32 32"><path d="M8 9h16l-1.5 18h-13z" fill="#cfd8e3" stroke="#6a7686"/><rect x="6" y="6" width="20" height="3" fill="#8794a5"/><rect x="13" y="3" width="6" height="3" fill="#8794a5"/></svg>',
   shield:'<svg viewBox="0 0 32 32"><path d="M16 3l11 4v8c0 7-5 11-11 14C10 26 5 22 5 15V7z" fill="#2ea043"/><path d="M11 16l4 4 7-8" stroke="#fff" stroke-width="3" fill="none"/></svg>',
   pulse:'<svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" fill="#fff" stroke="#6a7686"/><path d="M5 18h6l3-8 4 14 3-6h6" stroke="#0078d7" stroke-width="2" fill="none"/></svg>',
@@ -94,7 +96,7 @@ const WALLS=[
 ];
 const WP_KEY='ddto10wall';
 const CAT_URL='https://github.com/justluthficlaude-dot/Windows-Claude-DDTO-10-/raw/main/store/catalog.json';
-const S={d:{accent:'#0078d7',bar:'dark',wall:0,wallCustom:false,wallFit:'cover',lang:'id',sndOn:true,sndUi:false,sndOff:[],vol:70,sndScheme:'klasik',autoLock:5,autoUpdate:true,clock24:true,aiMode:'free',aiModel:'claude-sonnet-5-5',aiKey:'',catalog:CAT_URL},
+const S={d:{accent:'#0078d7',bar:'dark',wall:0,wallCustom:false,wallFit:'cover',lang:'id',sndOn:true,sndUi:false,sndOff:[],vol:70,sndScheme:'klasik',autoLock:5,autoUpdate:true,clock24:true,vMouse:true,blockTouch:true,useVkb:true,autoKb:true,mouseSpeed:1.8,aiMode:'free',aiModel:'claude-sonnet-5-5',aiKey:'',catalog:CAT_URL},
   load(){try{Object.assign(S.d,JSON.parse(localStorage.getItem('ddto10')||'{}'))}catch{}},
   save(){try{localStorage.setItem('ddto10',JSON.stringify(S.d))}catch{}},
   wallData(){try{return localStorage.getItem(WP_KEY)||''}catch{return''}},

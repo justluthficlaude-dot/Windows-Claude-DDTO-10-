@@ -120,12 +120,12 @@ async function installUpdate(onprog){
 /* ---------- Pengaturan ---------- */
 function openSettings(page){
   const ex=wins.find(w=>w.app==='settings');if(ex){focusWin(ex);if(page&&ex.go)ex.go(page);return ex}
-  const pages=[['sys','Sistem'],['pers','Personalisasi'],['sound','Suara'],['acct','Akun'],['time','Waktu & Bahasa'],['apps','Aplikasi'],['net','Jaringan & Internet'],['ai','Claude Studios'],['upd','Pembaruan & Keamanan'],['about','Tentang']];
+  const pages=[['sys','Sistem'],['pers','Personalisasi'],['sound','Suara'],['acct','Akun'],['dev','Mouse & Keyboard'],['time','Waktu & Bahasa'],['apps','Aplikasi'],['net','Jaringan & Internet'],['ai','Claude Studios'],['upd','Pembaruan & Keamanan'],['about','Tentang']];
   const aliasP={store:'apps',security:'upd'};
   const win=createWindow({app:'settings',title:T('Pengaturan'),icon:IC.settings,w:900,h:520,body(b,win){
     b.innerHTML='<div class="set"><div class="sn"></div><div class="sc"></div></div>';
     const nav=$('.sn',b),sc=$('.sc',b);let cur=aliasP[page]||page||'sys',timer=0;
-    const P={sys,pers,sound,acct,time,apps,net,ai,upd,about};
+    const P={sys,pers,sound,acct,dev,time,apps,net,ai,upd,about};
     const draw=()=>{clearInterval(timer);nav.innerHTML='';
       for(const [k,t] of pages){const x=el('button',cur===k?'on':'',esc(t));x.onclick=()=>{cur=k;draw()};nav.append(x)}
       sc.innerHTML='';P[cur]()};
@@ -182,6 +182,16 @@ function openSettings(page){
       if(a.hash){const br=el('button','btn',T('Hapus password'));br.onclick=async()=>{const o=await askPw(T('Password'));if(o==null)return;if(await hashPw(o,a.salt)!==a.hash){toast(T('Password salah.'));return}a.hash='';ACC.set(a);SEC.log('warn','Password dihapus');acct()};sc.append(br)}
       row(T('Kunci otomatis'),sel([[0,T('Tidak pernah')],[1,'1 min'],[5,'5 min'],[15,'15 min'],[60,'60 min']],S.d.autoLock,v=>{S.d.autoLock=+v;S.save()}));
       const rs=el('button','btn',T('Setel ulang akun'));rs.onclick=async()=>{if(await askYes(T('Setel ulang akun'),T('Akun dan password DDTO 10 akan dihapus lalu kamu membuat akun baru. File di HP tidak ikut terhapus. Lanjutkan?'))){const o=a.hash?await askPw(T('Password')):'';if(a.hash&&(o==null||await hashPw(o,a.salt)!==a.hash)){toast(T('Password salah.'));return}ACC.clear();SEC.log('warn','Akun disetel ulang');N.reloadShell()}};sc.append(rs);
+    }
+    function dev(){
+      sc.innerHTML='<h2>Mouse & Keyboard</h2>';
+      row('Mouse virtual (kursor + touchpad)',toggle(S.d.vMouse!==false,v=>{setMouse(v);dev()}));
+      row('Blokir sentuhan langsung ke layar',toggle(S.d.blockTouch!==false,v=>{S.d.blockTouch=v;S.save();refreshTouchBtn()}));
+      row('Keyboard virtual menggantikan keyboard HP',toggle(S.d.useVkb!==false,v=>{S.d.useVkb=v;S.save();applyInputMode(document)}));
+      row('Munculkan keyboard otomatis saat mengetik',toggle(S.d.autoKb!==false,v=>{S.d.autoKb=v;S.save()}));
+      const sp=el('input');sp.type='range';sp.min=.8;sp.max=4;sp.step=.1;sp.value=S.d.mouseSpeed||1.8;sp.oninput=()=>{S.d.mouseSpeed=+sp.value;S.save()};row('Kecepatan kursor',sp);
+      const kb=el('button','btn pri','Tampilkan keyboard');kb.onclick=()=>showKb(true);sc.append(kb);
+      sc.append(el('p',null,'<small>Dengan blokir sentuhan aktif, layar hanya bisa dikendalikan lewat touchpad virtual (tombol "Sentuh" di touchpad bisa mengaktifkannya kembali). Browser asli memakai tampilan bawaan Android sehingga tetap menerima sentuhan langsung.</small>'));
     }
     function time(){
       sc.innerHTML=`<h2>${T('Waktu & Bahasa')}</h2>`;

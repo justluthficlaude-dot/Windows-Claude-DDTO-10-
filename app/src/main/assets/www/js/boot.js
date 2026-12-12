@@ -32,7 +32,7 @@ window.onNativeResume=()=>updateStatus();
 
 /* ===== mulai ===== */
 S.load();S.apply();loadRoots();initLang();
-$('#trayMouse').innerHTML=IC.studio;$('#trayMouse').onclick=()=>setMouse(!vOn);$('#trayMouse').title='Mouse';
+inputInit();
 const lr=N.listApps();pkgApps=lr&&lr.ok?lr.apps:[];
 renderDesktop();renderStart();renderTasks();updateTray();updateStatus();
 setInterval(updateTray,10000);setInterval(updateStatus,6000);

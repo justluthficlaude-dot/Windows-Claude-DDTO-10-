@@ -86,7 +86,7 @@ const WALLS=[
   'radial-gradient(ellipse at 30% 25%,#ff8ac0 0,transparent 40%),radial-gradient(ellipse at 80% 80%,#6a3dff 0,transparent 55%),linear-gradient(135deg,#1b0b3a,#4a1d7a)',
   'radial-gradient(ellipse at 60% 30%,#7bf0c0 0,transparent 40%),linear-gradient(135deg,#052a2a,#0b6b5a 60%,#18a58a)'
 ];
-const S={d:{accent:'#0078d7',bar:'dark',wall:0,catalog:'https://raw.githubusercontent.com/justluthficlaude-dot/Windows-Claude-DDTO-10--/main/store/catalog.json'},
+const S={d:{accent:'#0078d7',bar:'dark',wall:0,catalog:'https://raw.githubusercontent.com/justluthficlaude-dot/Windows-Claude-DDTO-10-/main/store/catalog.json'},
   load(){try{Object.assign(S.d,JSON.parse(localStorage.getItem('ddto10')||'{}'))}catch{}},
   save(){try{localStorage.setItem('ddto10',JSON.stringify(S.d))}catch{}},
   apply(){document.documentElement.style.setProperty('--accent',S.d.accent);document.body.dataset.bar=S.d.bar;$('#desk').style.backgroundImage=WALLS[S.d.wall]||WALLS[0]}};

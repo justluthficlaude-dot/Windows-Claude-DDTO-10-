@@ -96,7 +96,7 @@ function openSettings(page){
         <p><small>Taruh paket .ddto dan catalog.json di folder <b>store/</b> repo GitHub kamu. Alamat bawaan memakai repo justluthficlaude-dot/Windows-Claude-DDTO-10-.</small></p>`;
       const inp=$('#cat',sc);inp.value=S.d.catalog;
       $('#sv',sc).onclick=()=>{S.d.catalog=inp.value.trim();S.save();toast('Tersimpan')};
-      $('#rs',sc).onclick=()=>{localStorage.removeItem('ddto10');S.load();S.d.catalog='https://raw.githubusercontent.com/justluthficlaude-dot/Windows-Claude-DDTO-10--/main/store/catalog.json';S.save();store()};
+      $('#rs',sc).onclick=()=>{localStorage.removeItem('ddto10');S.load();S.d.catalog='https://raw.githubusercontent.com/justluthficlaude-dot/Windows-Claude-DDTO-10-/main/store/catalog.json';S.save();store()};
     }
     function about(){
       const v=N.appVersion();
